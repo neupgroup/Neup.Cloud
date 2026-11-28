@@ -18,7 +18,6 @@ import Link from 'next/link';
 import { Activity, Globe, Cpu } from 'lucide-react';
 import { PageTitle } from '@/components/page-header';
 import { Card, CardContent, CardHeader, CardTitle } from '@neup/components/ui/card';
-import { Button } from '@neup/components/ui/button';
 import { Skeleton } from '@neup/components/ui/skeleton';
 import { getServer, getSystemStats } from '@/services/server/server-service';
 import { getServerUptime } from '@/services/server/status';
@@ -28,6 +27,7 @@ import { ApplicationSection } from '@/components/specifics/application/section';
 import { CommandLogList, CommandLogListSkeleton } from '@/app/(main)/server/commands/command-log-card';
 import { SystemHealthCard } from '@/components/system-health-card';
 import { useServerName } from '@/hooks/use-server-name';
+import { LinkButton } from '@neup/components/ui/link-button';
 
 const serverAlerts = [
     { id: 'cpu-spike', title: 'CPU Spike by 20%', severity: 'Error', time: 'Before 2 mins' },
@@ -200,9 +200,9 @@ export default function ServerHomePage() {
                                 <p className="text-sm text-muted-foreground">Recent commands and server events.</p>
                             </div>
                             {dashboardLoading || logsLoading ? <CommandLogListSkeleton rows={5} /> : <CommandLogList logs={activityLogs} />}
-                            <Button variant="outlined" asChild>
-                                <Link href={`/server/commands/history?selectedServer=${encodeURIComponent(selectedServerId)}`}>See all activities</Link>
-                            </Button>
+                            <LinkButton variant="outlined" href={`/server/commands/history?selectedServer=${encodeURIComponent(selectedServerId)}`}>
+                                See all activities
+                            </LinkButton>
                         </div>
                     )}
 

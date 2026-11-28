@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { PageTitleBack } from '@/components/page-header';
@@ -9,7 +8,8 @@ import type { DatabaseTableDataPage } from '@/services/database/types';
 import { TableDataClient } from './table-data-client';
 import { Badge } from '@neup/components/ui/badge';
 import { Card } from '@neup/components/ui/card';
-import { Button } from '@neup/components/ui/button';
+import { buttonVariants } from '@neup/components/styles/button';
+import { LinkButton } from '@neup/components/ui/link-button';
 
 export const metadata: Metadata = {
   title: 'Table Data, Neup.Cloud',
@@ -116,19 +116,18 @@ export default async function DatabaseTableDataPage({ params, searchParams }: Pr
         title={tableName}
         description={`${connection.connectionType === 'firestore' ? 'Viewing documents from' : 'Viewing data from'} ${connection.title}`}
       >
-        <Button variant="outlined" asChild>
-          <Link href={`/database/${id}/table/${encodeURIComponent(tableName)}/properties`}>
+        <LinkButton variant="outlined" href={`/database/${id}/table/${encodeURIComponent(tableName)}/properties`}>
+
             Properties
-          </Link>
-        </Button>
+        </LinkButton>
       </PageTitleBack>
 
       <div className="flex items-center gap-2">
         <span className="text-sm text-muted-foreground">Rows per page:</span>
         {[10, 25, 50].map((option) => (
-          <Button key={option} variant={option === perPage ? 'tinted' : 'outlined'} size="sm" asChild>
-            <Link href={`/database/${id}/table/${encodeURIComponent(tableName)}?page=1&perPage=${option}`}>{option}</Link>
-          </Button>
+          <LinkButton key={option} variant={option === perPage ? 'tinted' : 'outlined'} size="sm" href={`/database/${id}/table/${encodeURIComponent(tableName)}?page=1&perPage=${option}`}>
+            {option}
+          </LinkButton>
         ))}
         <Badge variant="outline" className="ml-auto">Total rows: {typeof totalRows === 'number' ? totalRows : 'Unknown'}</Badge>
       </div>
@@ -147,33 +146,29 @@ export default async function DatabaseTableDataPage({ params, searchParams }: Pr
       </Card>
 
       <div className="flex items-center justify-between">
-        <Button variant="outlined" size="sm" disabled={currentPage <= 1} asChild={currentPage > 1}>
-          {currentPage > 1 ? (
-            <Link href={prevHref}>
-              <ChevronLeft className="h-4 w-4 mr-1" /> Previous
-            </Link>
-          ) : (
-            <span>
-              <ChevronLeft className="h-4 w-4 mr-1 inline-block" /> Previous
-            </span>
-          )}
-        </Button>
+        {currentPage > 1 ? (
+          <LinkButton variant="outlined" size="sm" href={prevHref}>
+            <ChevronLeft className="h-4 w-4 mr-1" /> Previous
+          </LinkButton>
+        ) : (
+          <span className={buttonVariants({ variant: 'outlined', size: 'sm', className: 'pointer-events-none opacity-50' })} aria-disabled="true">
+            <ChevronLeft className="h-4 w-4 mr-1" /> Previous
+          </span>
+        )}
 
         <div className="text-sm text-muted-foreground">
           Page {currentPage}{typeof totalRows === 'number' ? ` of ${Math.max(1, Math.ceil(totalRows / perPage))}` : ''}
         </div>
 
-        <Button variant="outlined" size="sm" disabled={!hasNextPage} asChild={hasNextPage}>
-          {hasNextPage ? (
-            <Link href={nextHref}>
-              Next <ChevronRight className="h-4 w-4 ml-1" />
-            </Link>
-          ) : (
-            <span>
-              Next <ChevronRight className="h-4 w-4 ml-1 inline-block" />
-            </span>
-          )}
-        </Button>
+        {hasNextPage ? (
+          <LinkButton variant="outlined" size="sm" href={nextHref}>
+            Next <ChevronRight className="h-4 w-4 ml-1" />
+          </LinkButton>
+        ) : (
+          <span className={buttonVariants({ variant: 'outlined', size: 'sm', className: 'pointer-events-none opacity-50' })} aria-disabled="true">
+            Next <ChevronRight className="h-4 w-4 ml-1" />
+          </span>
+        )}
       </div>
     </div>
   );

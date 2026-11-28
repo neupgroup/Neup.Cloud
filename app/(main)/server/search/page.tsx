@@ -18,6 +18,7 @@ import type { FileSearchResult } from '@/services/server/server-file-types';
 import { ExternalLink, FileSearch, FolderOpen, Loader2, Shield, ShieldOff } from 'lucide-react';
 import { useSelectedServerId } from '@/hooks/use-selected-server';
 import { useServerName } from '@/hooks/use-server-name';
+import { LinkButton } from '@neup/components/ui/link-button';
 
 function formatBytes(bytes: number | null) {
   if (!bytes || bytes <= 0) return '-';
@@ -159,9 +160,9 @@ function ServerSearchContent() {
           <p className="mt-1 text-sm text-muted-foreground">
             Please go to the servers page and select a server to search.
           </p>
-          <Button asChild className="mt-4">
-            <Link href="/servers">Go to Servers</Link>
-          </Button>
+          <LinkButton className="mt-4" href="/servers">
+            Go to Servers
+          </LinkButton>
         </Card>
       ) : (
         <>
@@ -322,23 +323,16 @@ function ServerSearchContent() {
                           </TableCell>
                           <TableCell className="text-right">
                             <div className="flex justify-end gap-2">
-                              <Button asChild variant="outlined" size="sm">
-                                <Link href={viewerHref} onClick={(e) => e.stopPropagation()}>
+                              <LinkButton variant="outlined" size="sm" href={viewerHref} onClick={(e) => e.stopPropagation()}>
+
                                   <ExternalLink className="mr-2 h-4 w-4" />
                                   Open
-                                </Link>
-                              </Button>
-                              <Button asChild variant="tinted" size="sm">
-                                <Link
-                                  href={openFilesHref}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  onClick={(e) => e.stopPropagation()}
-                                >
+                              </LinkButton>
+                              <LinkButton variant="tinted" size="sm" href={openFilesHref} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
+
                                   <FolderOpen className="mr-2 h-4 w-4" />
                                   Open in Files
-                                </Link>
-                              </Button>
+                              </LinkButton>
                             </div>
                           </TableCell>
                         </TableRow>

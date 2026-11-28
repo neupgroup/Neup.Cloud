@@ -31,6 +31,7 @@ import type { ManagedDomain } from '@/services/domains/types';
 import { checkMailDns, checkMailDnsRecord } from '@/services/mail/mail-service';
 import type { MailDnsCheckKey, MailDnsCheckResult } from '@/services/mail/mail-service';
 import { CheckCircle2, ExternalLink, RefreshCw, XCircle } from 'lucide-react';
+import { LinkButton } from '@neup/components/ui/link-button';
 
 type MailConfigEditorProps = {
   backHref?: string;
@@ -320,12 +321,12 @@ export default function MailConfigEditor({
                       Mail DNS is configured correctly. Continue to Neup.Mail.
                     </p>
                     <div>
-                      <Button asChild className="inline-flex items-center gap-2">
-                        <a href="https://neupgroup.com/mail" target="_blank" rel="noreferrer">
+                      <LinkButton className="inline-flex items-center gap-2" href="https://neupgroup.com/mail" target="_blank" rel="noreferrer">
+
                           Continue to Neup.Mail
                           <ExternalLink className="h-4 w-4" />
-                        </a>
-                      </Button>
+
+                      </LinkButton>
                     </div>
                   </div>
                 ) : (

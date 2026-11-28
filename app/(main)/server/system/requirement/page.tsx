@@ -18,8 +18,8 @@ import { requirements } from '@/services/server/requirement-list';
 import * as Icons from 'lucide-react';
 import { useServerName } from '@/hooks/use-server-name';
 import { useSelectedServerHref } from '@/hooks/use-selected-server';
-import { Button } from '@neup/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
+import { LinkButton } from '@neup/components/ui/link-button';
 
 const Icon = ({ name, className }: { name: string, className?: string }) => {
     // @ts-ignore
@@ -49,11 +49,10 @@ export default function RequirementsPage() {
 
     return (
         <div className="space-y-8 animate-in fade-in duration-500">
-            <Button asChild variant="plain" size="sm" className="w-fit -ml-2 text-muted-foreground hover:text-foreground">
-                <Link href={withSelectedServer("/server/system")}>
+            <LinkButton variant='text' size="sm" className="w-fit -ml-2 text-muted-foreground hover:text-foreground" href={withSelectedServer("/server/system")}>
+
                     <ArrowLeft className="mr-1 h-4 w-4" /> Back to System
-                </Link>
-            </Button>
+            </LinkButton>
 
             <PageTitle
                 title="System Requirements"

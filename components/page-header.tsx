@@ -2,7 +2,7 @@
 import React from 'react';
 import { cn } from '@neup/core/utils';
 import { ServerNameLink } from '@/components/server-name-link';
-import { BackButton } from '@neup/components/element/backButton';
+import { BackButton } from '@neup/components/elements/backButton';
 
 interface PageTitleProps {
     title: React.ReactNode;

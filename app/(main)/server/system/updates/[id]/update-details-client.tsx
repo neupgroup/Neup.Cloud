@@ -12,6 +12,7 @@ import { useToast } from '@neup/core/hooks/useToast';
 import { AlertCircle, Package, ArrowUpCircle, CheckCircle2, Loader2, Play } from 'lucide-react';
 import { getPackageDetails, updatePackage } from '@/services/server/system-updates';
 import { withSelectedServerQuery } from '@/helpers/navigation';
+import { LinkButton } from '@neup/components/ui/link-button';
 
 interface PackageDetails {
     raw: string;
@@ -137,9 +138,9 @@ export function UpdateDetailsClient({ serverId, serverName, id }: { serverId: st
                             </CardDescription>
                         </div>
                         {details?.homepage && (
-                            <Button variant="plain" asChild>
-                                <a href={details.homepage} target="_blank" rel="noopener noreferrer">Visit Homepage</a>
-                            </Button>
+                            <LinkButton variant='text' href={details.homepage} target="_blank" rel="noopener noreferrer">
+                                Visit Homepage
+                            </LinkButton>
                         )}
                     </div>
                 </CardHeader>

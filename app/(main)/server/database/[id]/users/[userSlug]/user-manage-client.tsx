@@ -20,6 +20,7 @@ import { Input } from "@neup/components/ui/input";
 import { Label } from "@neup/components/ui/label";
 import { Checkbox } from "@neup/components/ui/checkbox";
 import { useSelectedServerHref } from '@/hooks/use-selected-server';
+import { LinkButton } from '@neup/components/ui/link-button';
 
 interface UserManageClientProps {
     serverId: string;
@@ -200,11 +201,10 @@ export function UserManageClient({ serverId, engine, dbName, username, host, ini
     return (
         <div className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-500">
             <div className="space-y-1">
-                <Button variant="plain" className="pl-0 hover:bg-transparent text-muted-foreground hover:text-foreground" asChild>
-                    <Link href={withSelectedServer(`/server/database/${engine}-${dbName}/users`)}>
+                <LinkButton variant='text' className="pl-0 hover:bg-transparent text-muted-foreground hover:text-foreground" href={withSelectedServer(`/server/database/${engine}-${dbName}/users`)}>
+
                         <ChevronLeft className="h-4 w-4 mr-1" /> Back to Users
-                    </Link>
-                </Button>
+                </LinkButton>
                 <div className="flex items-center gap-3">
                     <h1 className="text-3xl font-bold tracking-tight">{username}</h1>
                     <Badge variant="secondary" className="uppercase">{engine}</Badge>

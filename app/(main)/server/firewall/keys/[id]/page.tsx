@@ -8,6 +8,7 @@ import { getAuthorizedKeys } from "@/services/server/firewall-keys-service";
 import { cookies } from 'next/headers';
 import { notFound } from "next/navigation";
 import { withSelectedServerQuery } from '@/helpers/navigation';
+import { LinkButton } from '@neup/components/ui/link-button';
 
 export default async function ViewKeyPage({
     params,
@@ -27,9 +28,9 @@ export default async function ViewKeyPage({
         return (
             <div className="flex flex-col items-center justify-center p-8 text-center space-y-4">
                 <p className="text-muted-foreground">No server selected.</p>
-                <Button asChild variant="outlined">
-                    <Link href="/servers">Select a Server</Link>
-                </Button>
+                <LinkButton variant="outlined" href="/servers">
+                    Select a Server
+                </LinkButton>
             </div>
         );
     }
@@ -41,9 +42,9 @@ export default async function ViewKeyPage({
             <div className="p-8 text-center text-destructive space-y-2">
                 <h3 className="font-semibold">Error Loading Keys</h3>
                 <p className="text-sm">{error || "Unknown error occurred."}</p>
-                <Button asChild variant="outlined" className="mt-4">
-                    <Link href={withSelectedServerQuery('/server/firewall/keys', serverId)}>Back to Keys</Link>
-                </Button>
+                <LinkButton variant="outlined" className="mt-4" href={withSelectedServerQuery('/server/firewall/keys', serverId)}>
+                    Back to Keys
+                </LinkButton>
             </div>
         );
     }
@@ -58,16 +59,10 @@ export default async function ViewKeyPage({
         <div className="space-y-6 pb-20">
             {/* Responsive Header */}
             <div className="flex flex-col gap-4">
-                <Button
-                    variant="plain"
-                    size="sm"
-                    className="w-fit -ml-2 text-muted-foreground hover:text-foreground"
-                    asChild
-                >
-                    <Link href={withSelectedServerQuery('/server/firewall/keys', serverId)}>
+                <LinkButton variant='text' size="sm" className="w-fit -ml-2 text-muted-foreground hover:text-foreground" href={withSelectedServerQuery('/server/firewall/keys', serverId)}>
+
                         <ChevronLeft className="mr-1 h-4 w-4" /> Back to Firewall Keys
-                    </Link>
-                </Button>
+                </LinkButton>
 
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                     <div className="space-y-1">

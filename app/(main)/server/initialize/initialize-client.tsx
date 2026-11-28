@@ -44,6 +44,7 @@ import {
   type InitializeMode,
   type InitializePortCheck,
 } from '@/services/server/initialize-service';
+import { LinkButton } from '@neup/components/ui/link-button';
 
 type InitializeClientProps = {
   serverId?: string | null;
@@ -248,9 +249,9 @@ export function InitializeClient({ serverId, serverName, mode }: InitializeClien
             <CardDescription>Choose a server before running initialization checks.</CardDescription>
           </CardHeader>
           <CardFooter>
-            <Button asChild>
-              <Link href="/server/list">Select server</Link>
-            </Button>
+            <LinkButton href="/server/list">
+              Select server
+            </LinkButton>
           </CardFooter>
         </Card>
       ) : null}

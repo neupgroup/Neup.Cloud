@@ -49,6 +49,7 @@ import {
     SelectValue,
 } from "@neup/components/ui/select";
 import { withSelectedServerQuery } from '@/helpers/navigation';
+import { LinkButton } from '@neup/components/ui/link-button';
 
 const CustomTooltip = ({ active, payload, label, unit }: any) => {
     if (active && payload && payload.length) {
@@ -287,7 +288,7 @@ export default function StatusClient({ serverId, serverName }: { serverId?: stri
             setIsProcessesLoading(false);
             return;
         }
-        
+
         const fetchProcesses = async () => {
             setIsProcessesLoading(true);
             try {
@@ -305,7 +306,7 @@ export default function StatusClient({ serverId, serverName }: { serverId?: stri
                 setIsProcessesLoading(false);
             }
         };
-        
+
         fetchProcesses();
     }, [serverId, toast]);
 
@@ -318,7 +319,7 @@ export default function StatusClient({ serverId, serverName }: { serverId?: stri
             setIsNetworkLoading(false);
             return;
         }
-        
+
         const fetchNetwork = async () => {
             setIsNetworkLoading(true);
             try {
@@ -336,7 +337,7 @@ export default function StatusClient({ serverId, serverName }: { serverId?: stri
                 setIsNetworkLoading(false);
             }
         };
-        
+
         fetchNetwork();
     }, [serverId, toast]);
 
@@ -515,9 +516,9 @@ export default function StatusClient({ serverId, serverName }: { serverId?: stri
                     <p className="mt-1 text-sm text-muted-foreground">
                         Please go to the servers page and select a server to manage.
                     </p>
-                    <Button asChild className="mt-4">
-                        <Link href="/servers">Go to Servers</Link>
-                    </Button>
+                    <LinkButton className="mt-4" href="/servers">
+                        Go to Servers
+                    </LinkButton>
                 </Card>
 	            ) : isLoading ? (
 	                <div className="grid gap-6">
@@ -1071,9 +1072,9 @@ export default function StatusClient({ serverId, serverName }: { serverId?: stri
                                             </div>
                                         )}
                                         <div className="p-4 border-t border-border">
-                                            <Button asChild variant="outlined" className="w-full">
-                                                <Link href={withSelectedServerQuery('/server/processes', serverId)}>View more</Link>
-                                            </Button>
+                                            <LinkButton variant="outlined" className="w-full" href={withSelectedServerQuery('/server/processes', serverId)}>
+                                                View more
+                                            </LinkButton>
                                         </div>
                                     </CardContent>
                                 </Card>
@@ -1148,9 +1149,9 @@ export default function StatusClient({ serverId, serverName }: { serverId?: stri
                                             </div>
                                         )}
                                         <div className="p-4 border-t border-border">
-                                            <Button asChild variant="outlined" size="sm" className="w-auto">
-                                                <Link href={withSelectedServerQuery('/server/processes', serverId)}>View more</Link>
-                                            </Button>
+                                            <LinkButton variant="outlined" size="sm" className="w-auto" href={withSelectedServerQuery('/server/processes', serverId)}>
+                                                View more
+                                            </LinkButton>
                                         </div>
                                     </CardContent>
                                 </Card>

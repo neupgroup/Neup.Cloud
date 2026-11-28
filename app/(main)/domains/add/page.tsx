@@ -14,6 +14,7 @@ import Link from 'next/link';
 import { PageTitleBack } from '@/components/page-header';
 import { cn } from '@neup/core/utils';
 import { Badge } from '@neup/components/ui/badge';
+import { LinkButton } from '@neup/components/ui/link-button';
 
 function DomainListResult({ results, isLoading, query }: { results: DomainStatus[], isLoading: boolean, query: string }) {
     const { toast } = useToast();
@@ -94,12 +95,12 @@ function DomainListResult({ results, isLoading, query }: { results: DomainStatus
                                         Add to Cart
                                     </Button>
                                 ) : (
-                                    <Button size="sm" variant="outlined" className="ml-2 h-8" asChild>
-                                        <a href={`https://www.whois.com/whois/${domain.name}`} target="_blank" rel="noopener noreferrer">
+                                    <LinkButton size="sm" variant="outlined" className="ml-2 h-8" href={`https://www.whois.com/whois/${domain.name}`} target="_blank" rel="noopener noreferrer">
+
                                             WHOIS
                                             <ExternalLink className="ml-2 h-3 w-3" />
-                                        </a>
-                                    </Button>
+
+                                    </LinkButton>
                                 )}
                             </div>
                         </div>

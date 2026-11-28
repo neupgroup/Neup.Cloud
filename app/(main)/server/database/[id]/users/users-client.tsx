@@ -12,6 +12,7 @@ import { UserCreateForm } from "./user-create-form";
 import { deleteDatabaseUser, type DatabaseUser } from '@/services/database/database-runtime';
 import Link from 'next/link';
 import { useSelectedServerHref } from '@/hooks/use-selected-server';
+import { LinkButton } from '@neup/components/ui/link-button';
 
 interface UsersClientPageProps {
     serverId: string;
@@ -53,11 +54,10 @@ export function UsersClientPage({ serverId, engine, dbName, initialUsers }: User
         <div className="grid gap-8 animate-in fade-in slide-in-from-bottom-2 duration-500">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="space-y-1">
-                    <Button variant="plain" className="pl-0 hover:bg-transparent text-muted-foreground hover:text-foreground" asChild>
-                        <Link href={withSelectedServer(`/server/database/${engine}-${dbName}`)}>
+                    <LinkButton variant='text' className="pl-0 hover:bg-transparent text-muted-foreground hover:text-foreground" href={withSelectedServer(`/server/database/${engine}-${dbName}`)}>
+
                             <ChevronLeft className="h-4 w-4 mr-1" /> Back to Database
-                        </Link>
-                    </Button>
+                    </LinkButton>
                     <h1 className="text-3xl font-bold tracking-tight">Database Users</h1>
                     <p className="text-muted-foreground">Manage access for <span className="text-foreground font-medium">{dbName}</span></p>
                 </div>
@@ -99,11 +99,11 @@ export function UsersClientPage({ serverId, engine, dbName, initialUsers }: User
                                                 </div>
                                             </div>
                                             <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                                <Button variant="plain" size="icon" className="text-muted-foreground hover:text-primary" asChild>
-                                                    <Link href={withSelectedServer(`/server/database/${engine}-${dbName}/users/${user.username}-${user.host || 'local'}`)}>
+                                                <LinkButton variant='text' size="icon" className="text-muted-foreground hover:text-primary" href={withSelectedServer(`/server/database/${engine}-${dbName}/users/${user.username}-${user.host || 'local'}`)}>
+
                                                         <Key className="h-4 w-4" />
-                                                    </Link>
-                                                </Button>
+
+                                                </LinkButton>
                                                 <Button
                                                     variant="plain"
                                                     size="icon"

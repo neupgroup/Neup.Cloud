@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import { Button } from '@neup/components/ui/button';
 import { Card } from '@neup/components/ui/card';
 import { PageTitleBack } from '@/components/page-header';
 import { getServer } from '@/services/server/server-service';
@@ -9,6 +8,7 @@ import { Server } from 'lucide-react';
 import SwapperClient from './swapper-client';
 import { getRecurringSwapSize, listSwapFiles } from '@/services/server/system-swap';
 import { withSelectedServerQuery } from '@/helpers/navigation';
+import { LinkButton } from '@neup/components/ui/link-button';
 
 export const metadata: Metadata = {
     title: 'Swapper, Neup.Cloud',
@@ -64,9 +64,9 @@ export default async function SwapperPage({
                     <p className="mt-1 text-sm text-muted-foreground">
                         Please go to the servers page and select a server to manage.
                     </p>
-                    <Button asChild className="mt-4">
-                        <Link href="/servers">Go to Servers</Link>
-                    </Button>
+                    <LinkButton className="mt-4" href="/servers">
+                        Go to Servers
+                    </LinkButton>
                 </Card>
             </div>
         );

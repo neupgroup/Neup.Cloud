@@ -12,9 +12,9 @@ import { Server, ShieldCheck } from "lucide-react";
 import { Metadata } from "next";
 import Link from 'next/link';
 import { Card } from '@neup/components/ui/card';
-import { Button } from '@neup/components/ui/button';
 import NetworkTestClient from "./test-client";
 import { withSelectedServerQuery } from "@/helpers/navigation";
+import { LinkButton } from '@neup/components/ui/link-button';
 
 export const metadata: Metadata = {
     title: 'Test Network Firewall | Neup.Cloud',
@@ -47,9 +47,9 @@ export default async function NetworkTestPage({
                     <p className="mt-1 text-sm text-muted-foreground">
                         Please go to the servers page and select a server to manage.
                     </p>
-                    <Button asChild className="mt-4">
-                        <Link href="/server/list">Go to Servers</Link>
-                    </Button>
+                    <LinkButton className="mt-4" href="/server/list">
+                        Go to Servers
+                    </LinkButton>
                 </Card>
             ) : (
                 <NetworkTestClient serverId={serverId} />

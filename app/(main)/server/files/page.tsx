@@ -75,6 +75,7 @@ import { Icon } from '@neup/components/ui/icon';
 import { useSelectedServerId } from '@/hooks/use-selected-server';
 import { useServerName } from '@/hooks/use-server-name';
 import { withSelectedServerQuery } from '@/helpers/navigation';
+import { LinkButton } from '@neup/components/ui/link-button';
 
 /*
 ::neup.documentation::server-files-page
@@ -1356,9 +1357,9 @@ export default function FilesPage() {
           <p className="mt-1 text-sm text-muted-foreground">
             Please go to the servers page and select a server to manage.
           </p>
-          <Button asChild className="mt-4">
-            <Link href="/servers">Go to Servers</Link>
-          </Button>
+          <LinkButton className="mt-4" href="/servers">
+            Go to Servers
+          </LinkButton>
         </Card>
       ) : (
         <ServerFilesBrowser serverId={serverId} />

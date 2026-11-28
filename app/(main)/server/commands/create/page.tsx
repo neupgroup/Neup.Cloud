@@ -19,6 +19,7 @@ import { VARIABLE_REGEX } from '@/services/saved-commands/types';
 import { serializeCommandSetCommands } from '@/services/server/commands/serialize';
 import { useSelectedServerId } from '@/hooks/use-selected-server';
 import { withSelectedServerQuery } from '@/helpers/navigation';
+import { LinkButton } from '@neup/components/ui/link-button';
 
 type CreateMode = 'command' | 'set';
 
@@ -456,9 +457,18 @@ function CreateCommandPageContent() {
       )}
 
       <div className="flex flex-wrap items-center justify-start gap-3">
-        <Button variant="outlined" asChild disabled={isSaving}>
-          <Link href={withSelectedServerQuery('/server/commands', selectedServerId)}>Cancel</Link>
-        </Button>
+        <LinkButton
+          variant="outlined"
+          href={withSelectedServerQuery('/server/commands', selectedServerId)}
+          aria-disabled={isSaving}
+          tabIndex={isSaving ? -1 : undefined}
+          className={isSaving ? 'pointer-events-none opacity-50' : undefined}
+          onClick={(event) => {
+            if (isSaving) event.preventDefault();
+          }}
+        >
+          Cancel
+        </LinkButton>
         <Button
           onClick={mode === 'command' ? submitCommand : submitCommandSet}
           disabled={isSaving}

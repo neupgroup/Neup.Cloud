@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { getServer } from '@/services/server/server-service';
-import { Button } from '@neup/components/ui/button';
 import { useToast } from '@neup/core/hooks/useToast';
 import { Loader2, Globe, Wind, Server, ArrowRight, Settings, FileKey } from 'lucide-react';
 import Link from 'next/link';
@@ -19,6 +18,7 @@ import { Badge } from '@neup/components/ui/badge';
 import { PageTitle } from '@/components/page-header';
 import { useSelectedServerId } from '@/hooks/use-selected-server';
 import { withSelectedServerQuery } from '@/helpers/navigation';
+import { LinkButton } from '@neup/components/ui/link-button';
 
 export default function WebServicesPage() {
     const router = useRouter();
@@ -75,7 +75,7 @@ export default function WebServicesPage() {
         return (
             <div className="flex flex-col items-center justify-center h-[50vh] gap-4">
                 <h2 className="text-xl font-medium">Server not found</h2>
-                <Button asChild><Link href="/servers">Go to Servers</Link></Button>
+                <LinkButton href="/servers">Go to Servers</LinkButton>
             </div>
         )
     }

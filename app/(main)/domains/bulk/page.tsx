@@ -11,6 +11,7 @@ import { Icon } from '@neup/components/ui/icon';
 import { useToast } from '@neup/core/hooks/useToast';
 import { ExternalLink } from 'lucide-react';
 import Link from 'next/link';
+import { LinkButton } from '@neup/components/ui/link-button';
 
 type WhoisInfo = {
   domainName: string | null;
@@ -339,28 +340,16 @@ export default function DomainsBulkPage() {
                     {result && (
                       <div>
                         <div className="flex items-center gap-2 flex-wrap">
-                          <Button variant="outlined" asChild>
-                            <Link
-                              href={`/domain/whois/${encodeURIComponent(result.domain)}`}
-                              onClick={(event) => event.stopPropagation()}
-                            >
+                          <LinkButton variant="outlined" href={`/domain/whois/${encodeURIComponent(result.domain)}`} onClick={(event) => event.stopPropagation()}>
+
                               Detailed WHOIS
-                            </Link>
-                          </Button>
-                          <Button
-                            variant={result.whoisExists ? 'outline' : 'default'}
-                            asChild
-                          >
-                            <a
-                              href={result.nameComUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={(event) => event.stopPropagation()}
-                            >
+                          </LinkButton>
+                          <LinkButton variant={result.whoisExists ? 'outlined' : 'solid'} href={result.nameComUrl} target="_blank" rel="noopener noreferrer" onClick={(event) => event.stopPropagation()}>
+
                               Search via name.com
                               <ExternalLink className="ml-2 h-3 w-3" />
-                            </a>
-                          </Button>
+
+                          </LinkButton>
                         </div>
                       </div>
                     )}

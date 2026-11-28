@@ -8,6 +8,7 @@ import { Button } from '@neup/components/ui/button';
 import { Card, CardContent } from '@neup/components/ui/card';
 import { useSelectedServerHref } from '@/hooks/use-selected-server';
 import type { DatabaseBackupFile } from '@/services/database/engine-types';
+import { LinkButton } from '@neup/components/ui/link-button';
 
 type DatabaseBackupsClientProps = {
     engine: 'mariadb' | 'postgres' | null;
@@ -40,11 +41,10 @@ export function DatabaseBackupsClient({ engine, dbName, backups, hasSelectedServ
     return (
         <div className="grid gap-8 animate-in fade-in slide-in-from-bottom-2 duration-500">
             <div className="space-y-1">
-                <Button variant="plain" className="pl-0 hover:bg-transparent text-muted-foreground hover:text-foreground" asChild>
-                    <Link href={withSelectedServer('/server/database')}>
+                <LinkButton variant='text' className="pl-0 hover:bg-transparent text-muted-foreground hover:text-foreground" href={withSelectedServer('/server/database')}>
+
                         <ChevronLeft className="h-4 w-4 mr-1" /> Back to Databases
-                    </Link>
-                </Button>
+                </LinkButton>
                 <div className="flex flex-wrap items-center gap-3">
                     <h1 className="text-3xl font-bold tracking-tight">NeupServer Backups</h1>
                     {engine ? <Badge variant="outline" className="uppercase">{engine === 'postgres' ? 'Postgres' : 'SQL'}</Badge> : null}

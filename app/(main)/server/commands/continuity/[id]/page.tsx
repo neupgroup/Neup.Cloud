@@ -35,6 +35,7 @@ import { useSelectedServerId } from '@/hooks/use-selected-server';
 import { useServerName } from '@/hooks/use-server-name';
 import { getContinuitySessionSnapshot, sendContinuityCommand, sendContinuityEnter, terminateContinuitySession, type ContinuitySessionSnapshot } from '@/services/server/continuity-service';
 import { getServer } from '@/services/server/server-service';
+import { LinkButton } from '@neup/components/ui/link-button';
 
 const CONTINUITY_SESSION_ID_PATTERN = /^continuity_[A-Za-z0-9_.]+$/u;
 
@@ -292,12 +293,11 @@ export default function ContinuitySessionPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="space-y-2">
-          <Button asChild variant="plain" size="sm" className="px-0 text-muted-foreground hover:text-foreground">
-            <Link href={withSelectedServerQuery('/server/commands/continuity', selectedServerId)}>
+          <LinkButton variant='text' size="sm" className="px-0 text-muted-foreground hover:text-foreground" href={withSelectedServerQuery('/server/commands/continuity', selectedServerId)}>
+
               <ArrowLeft className="mr-2 h-4 w-4" />
               Back
-            </Link>
-          </Button>
+          </LinkButton>
           <h1 className="text-2xl font-semibold tracking-tight">
             Continuity Terminal{' '}
             <Link href="/server/list" className="text-muted-foreground transition-colors duration-[time:600ms] hover:text-foreground">

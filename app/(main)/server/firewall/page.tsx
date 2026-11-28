@@ -11,9 +11,9 @@ import { PageTitle } from "@/components/page-header";
 import { ShieldAlert } from "lucide-react";
 import { Metadata } from "next";
 import Link from "next/link";
-import { Button } from "@neup/components/ui/button";
 import { getServer } from "@/services/server/server-service";
 import { withSelectedServerQuery } from "@/helpers/navigation";
+import { LinkButton } from '@neup/components/ui/link-button';
 
 export const metadata: Metadata = {
     title: 'Firewall | Neup.Cloud',
@@ -47,9 +47,9 @@ export default async function FirewallPage({
                     <p className="text-sm text-muted-foreground mt-2">
                         View and manage allowed ports and network connections.
                     </p>
-                    <Button asChild className="mt-4">
-                        <Link href={withSelectedServerQuery("/server/firewall/network", serverId)}>Manage Network</Link>
-                    </Button>
+                    <LinkButton className="mt-4" href={withSelectedServerQuery("/server/firewall/network", serverId)}>
+                        Manage Network
+                    </LinkButton>
                 </div>
 
                 <div className="p-4 border rounded-lg bg-card text-card-foreground shadow-sm">
@@ -57,9 +57,9 @@ export default async function FirewallPage({
                     <p className="text-sm text-muted-foreground mt-2">
                         Manage system accounts and user access for this instance.
                     </p>
-                    <Button asChild className="mt-4">
-                        <Link href={withSelectedServerQuery("/server/firewall/users", serverId)}>Manage Users</Link>
-                    </Button>
+                    <LinkButton className="mt-4" href={withSelectedServerQuery("/server/firewall/users", serverId)}>
+                        Manage Users
+                    </LinkButton>
                 </div>
 
                 <div className="p-4 border rounded-lg bg-card text-card-foreground shadow-sm">
@@ -67,9 +67,9 @@ export default async function FirewallPage({
                     <p className="text-sm text-muted-foreground mt-2">
                         Manage SSH keys for secure access to your instance.
                     </p>
-                    <Button asChild className="mt-4">
-                        <Link href={withSelectedServerQuery("/server/firewall/keys", serverId)}>Manage Keys</Link>
-                    </Button>
+                    <LinkButton className="mt-4" href={withSelectedServerQuery("/server/firewall/keys", serverId)}>
+                        Manage Keys
+                    </LinkButton>
                 </div>
             </div>
         </div>

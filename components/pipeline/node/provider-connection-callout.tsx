@@ -5,7 +5,7 @@ import { ExternalLink, PlugZap } from 'lucide-react';
 
 import { useProviderConnection, type PipelineProviderKey } from '@/components/pipeline/provider-connections';
 import { Badge } from '@neup/components/ui/badge';
-import { Button } from '@neup/components/ui/button';
+import { LinkButton } from '@neup/components/ui/link-button';
 
 type PipelineProviderConnectionCalloutProps = {
   provider: PipelineProviderKey;
@@ -66,12 +66,12 @@ export function PipelineProviderConnectionCallout({
           </div>
         </div>
 
-        <Button asChild variant="outlined" className="rounded-2xl border-slate-200 bg-white">
-          <Link href={href}>
+        <LinkButton variant="outlined" className="rounded-2xl border-slate-200 bg-white" href={href}>
+
             Open setup
             <ExternalLink className="ml-2 h-4 w-4" />
-          </Link>
-        </Button>
+
+        </LinkButton>
       </div>
     </div>
   );

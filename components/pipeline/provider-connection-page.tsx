@@ -28,6 +28,7 @@ import { Input } from '@neup/components/ui/input';
 import { Separator } from '@neup/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@neup/components/ui/tabs';
 import { Textarea } from '@neup/components/ui/textarea';
+import { LinkButton } from '@neup/components/ui/link-button';
 
 type ProviderFieldDefinition = {
   id: string;
@@ -746,12 +747,12 @@ export function PipelineProviderConnectionPage({ provider }: { provider: Pipelin
                         ))}
                       </div>
                       <div className="flex flex-wrap gap-3">
-                        <Button asChild className="rounded-2xl">
-                          <Link href="/pipeline/editor">Open pipeline editor</Link>
-                        </Button>
-                        <Button asChild variant="outlined" className="rounded-2xl border-slate-200 bg-white">
-                          <Link href="/pipeline">Back to pipeline</Link>
-                        </Button>
+                        <LinkButton className="rounded-2xl" href="/pipeline/editor">
+                          Open pipeline editor
+                        </LinkButton>
+                        <LinkButton variant="outlined" className="rounded-2xl border-slate-200 bg-white" href="/pipeline">
+                          Back to pipeline
+                        </LinkButton>
                       </div>
                     </CardContent>
                   </Card>
@@ -837,9 +838,9 @@ export function PipelineProviderConnectionPage({ provider }: { provider: Pipelin
                 </CardTitle>
               </CardHeader>
               <CardContent>
-                <Button asChild className="rounded-2xl">
-                  <Link href="/pipeline/editor">Use this connection in the canvas</Link>
-                </Button>
+                <LinkButton className="rounded-2xl" href="/pipeline/editor">
+                  Use this connection in the canvas
+                </LinkButton>
               </CardContent>
             </Card>
           </section>

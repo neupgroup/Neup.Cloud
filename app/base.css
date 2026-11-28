@@ -1,0 +1,10 @@
+/* Base color tokens. Derived palette shades are generated separately. */
+:root {
+  --primary: 60 100% 10%;
+  --secondary: var(--primary);
+  --tertiary: var(--primary);
+  --success: #16834a;
+  --informatic: #2472c8;
+  --warning: #bd7200;
+  --danger: #cf3344;
+}

@@ -18,11 +18,11 @@ import { formatDistanceToNow } from 'date-fns';
 
 import { PageTitle } from '@/components/page-header';
 import { Badge } from '@neup/components/ui/badge';
-import { Button } from '@neup/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@neup/components/ui/card';
 import { ScrollArea } from '@neup/components/ui/scroll-area';
 import { Separator } from '@neup/components/ui/separator';
 import { getErrorLoggerActivities } from '@/services/logger/logger-service';
+import { LinkButton } from '@neup/components/ui/link-button';
 
 export const metadata: Metadata = {
   title: 'Logger Errors, Neup.Cloud',
@@ -50,12 +50,11 @@ export default async function LoggerErrorsPage() {
         )}
         description="Error events received from external applications."
       >
-        <Button variant="outlined" asChild>
-          <Link href="/logger">
+        <LinkButton variant="outlined" href="/logger">
+
             <List className="mr-2 h-4 w-4" />
             View All Logs
-          </Link>
-        </Button>
+        </LinkButton>
       </PageTitle>
 
       <Card>

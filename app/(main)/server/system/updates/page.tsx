@@ -6,11 +6,11 @@ import {
     Card,
     CardContent,
 } from '@neup/components/ui/card';
-import { Button } from '@neup/components/ui/button';
 import { Server } from 'lucide-react';
 import { PageTitle } from '@/components/page-header';
 import { UpdatesClient } from './updates-client';
 import { getServer } from '@/services/server/server-service';
+import { LinkButton } from '@neup/components/ui/link-button';
 
 export const metadata: Metadata = {
     title: 'Updates, Neup.Cloud',
@@ -49,9 +49,9 @@ export default async function UpdatesPage({
                 <p className="mt-1 text-sm text-muted-foreground">
                     Please go to the servers page and select a server to manage.
                 </p>
-                <Button asChild className="mt-4">
-                    <Link href="/servers">Go to Servers</Link>
-                </Button>
+                <LinkButton className="mt-4" href="/servers">
+                    Go to Servers
+                </LinkButton>
             </Card>
         </div>
     );

@@ -3,10 +3,10 @@
 import Link from 'next/link';
 import { PageTitle } from '@/components/page-header';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@neup/components/ui/card';
-import { Button } from '@neup/components/ui/button';
 import { HardDrive, ArrowUpCircle, Package, Repeat2, ShieldCheck } from 'lucide-react';
 import { useServerName } from '@/hooks/use-server-name';
 import { useSelectedServerHref } from '@/hooks/use-selected-server';
+import { LinkButton } from '@neup/components/ui/link-button';
 
 export default function SystemPage() {
     const serverName = useServerName();
@@ -35,9 +35,9 @@ export default function SystemPage() {
                         Includes disk usage insights and capacity visibility for key system areas.
                     </CardContent>
                     <CardFooter className="border-t px-6 py-4">
-                        <Button asChild className="w-full">
-                            <Link href={withSelectedServer("/server/system/storage")}>Open Storage</Link>
-                        </Button>
+                        <LinkButton className="w-full" href={withSelectedServer("/server/system/storage")}>
+                            Open Storage
+                        </LinkButton>
                     </CardFooter>
                 </Card>
 
@@ -55,9 +55,9 @@ export default function SystemPage() {
                         Review upgradable packages and open detailed update information per package.
                     </CardContent>
                     <CardFooter className="border-t px-6 py-4">
-                        <Button asChild className="w-full">
-                            <Link href={withSelectedServer("/server/system/updates")}>Open Updates</Link>
-                        </Button>
+                        <LinkButton className="w-full" href={withSelectedServer("/server/system/updates")}>
+                            Open Updates
+                        </LinkButton>
                     </CardFooter>
                 </Card>
 
@@ -75,9 +75,9 @@ export default function SystemPage() {
                         Access package details, install workflows, and package management actions.
                     </CardContent>
                     <CardFooter className="border-t px-6 py-4">
-                        <Button asChild className="w-full">
-                            <Link href={withSelectedServer("/server/system/packages")}>Open Packages</Link>
-                        </Button>
+                        <LinkButton className="w-full" href={withSelectedServer("/server/system/packages")}>
+                            Open Packages
+                        </LinkButton>
                     </CardFooter>
                 </Card>
 
@@ -95,9 +95,9 @@ export default function SystemPage() {
                         The configured swap value is stored on the server and reused across command runs.
                     </CardContent>
                     <CardFooter className="border-t px-6 py-4">
-                        <Button asChild className="w-full">
-                            <Link href={withSelectedServer("/server/system/swapper")}>Open Swapper</Link>
-                        </Button>
+                        <LinkButton className="w-full" href={withSelectedServer("/server/system/swapper")}>
+                            Open Swapper
+                        </LinkButton>
                     </CardFooter>
                 </Card>
 
@@ -115,9 +115,9 @@ export default function SystemPage() {
                         Open requirement checks and dependency pages for server setup and compatibility.
                     </CardContent>
                     <CardFooter className="border-t px-6 py-4">
-                        <Button asChild className="w-full">
-                            <Link href={withSelectedServer("/server/system/requirement")}>Open Requirement</Link>
-                        </Button>
+                        <LinkButton className="w-full" href={withSelectedServer("/server/system/requirement")}>
+                            Open Requirement
+                        </LinkButton>
                     </CardFooter>
                 </Card>
             </div>

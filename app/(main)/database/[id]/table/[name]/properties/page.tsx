@@ -4,11 +4,11 @@ import { notFound } from 'next/navigation';
 import { Settings2 } from 'lucide-react';
 import { PageTitleBack } from '@/components/page-header';
 import { Alert, AlertDescription, AlertTitle } from '@neup/components/ui/alert';
-import { Button } from '@neup/components/ui/button';
 import { Card } from '@neup/components/ui/card';
 import { getDatabaseById } from '@/services/database/data';
 import { getConnectionTableProperties } from '@/services/database/explorer';
 import { TablePropertiesClient } from './properties-client';
+import { LinkButton } from '@neup/components/ui/link-button';
 
 export const metadata: Metadata = {
   title: 'Table Properties, Neup.Cloud',
@@ -45,11 +45,10 @@ export default async function DatabaseTablePropertiesPage({ params }: Props) {
           }
           description={`Manage indexes, primary keys, columns, and destructive actions for ${connection.title}`}
         >
-          <Button variant="outlined" asChild>
-            <Link href={`/database/${connection.id}/table/${encodeURIComponent(tableName)}`}>
+          <LinkButton variant="outlined" href={`/database/${connection.id}/table/${encodeURIComponent(tableName)}`}>
+
               Browse data
-            </Link>
-          </Button>
+          </LinkButton>
         </PageTitleBack>
 
         <TablePropertiesClient

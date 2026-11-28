@@ -5,8 +5,8 @@ import { useParams } from 'next/navigation';
 import { PageTitleBack } from '@/components/page-header';
 import { Card, CardContent, CardHeader, CardTitle } from '@neup/components/ui/card';
 import { Badge } from '@neup/components/ui/badge';
-import { Button } from '@neup/components/ui/button';
 import { ExternalLink, Loader2 } from 'lucide-react';
+import { LinkButton } from '@neup/components/ui/link-button';
 
 type WhoisInfo = {
   domainName: string | null;
@@ -194,12 +194,12 @@ export default function WhoisDomainDetailsPage() {
             )}
 
             <div className="flex items-center gap-2 flex-wrap">
-              <Button variant={data?.whoisExists ? 'outlined' : 'tinted'} asChild>
-                <a href={data?.nameComUrl || `https://www.name.com/domain/search/${encodeURIComponent(domain)}`} target="_blank" rel="noopener noreferrer">
+              <LinkButton variant={data?.whoisExists ? 'outlined' : 'tinted'} href={data?.nameComUrl || `https://www.name.com/domain/search/${encodeURIComponent(domain)}`} target="_blank" rel="noopener noreferrer">
+
                   Search via name.com
                   <ExternalLink className="ml-2 h-3 w-3" />
-                </a>
-              </Button>
+
+              </LinkButton>
             </div>
           </CardContent>
         </Card>

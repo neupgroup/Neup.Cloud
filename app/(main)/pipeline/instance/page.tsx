@@ -4,7 +4,6 @@ import { ArrowRight, Database, ScrollText, Workflow } from 'lucide-react';
 
 import { PageTitle } from '@/components/page-header';
 import { Badge } from '@neup/components/ui/badge';
-import { Button } from '@neup/components/ui/button';
 import {
   Card,
   CardContent,
@@ -14,6 +13,7 @@ import {
 } from '@neup/components/ui/card';
 import { getCurrentAccountId } from '@/services/account-profile';
 import { getPipelinesByAccountId } from '@/services/pipelines/data';
+import { LinkButton } from '@neup/components/ui/link-button';
 
 export const metadata: Metadata = {
   title: 'Pipeline Instances | Neup.Cloud',
@@ -81,12 +81,12 @@ export default async function PipelineInstancePage({
                 This page shows the rows stored in the <code>pipelines</code> table. Save a pipeline into the database and it will appear here.
               </p>
             </div>
-            <Button asChild>
-              <Link href="/pipeline/editor">
+            <LinkButton href="/pipeline/editor">
+
                 Open editor
                 <ArrowRight className="ml-2 h-4 w-4" />
-              </Link>
-            </Button>
+
+            </LinkButton>
           </CardContent>
         </Card>
       ) : (
@@ -118,22 +118,17 @@ export default async function PipelineInstancePage({
                     </div>
 
                     <div className="flex items-center gap-2 border-t border-border/60 pt-4 lg:w-auto lg:flex-none lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0">
-                      <Button variant="outlined" size="sm" asChild>
-                        <Link
-                          href={`/pipeline/instance/${encodeURIComponent(pipeline.id)}/logs`}
-                          target="_blank"
-                          rel="noreferrer"
-                        >
+                      <LinkButton variant="outlined" size="sm" href={`/pipeline/instance/${encodeURIComponent(pipeline.id)}/logs`} target="_blank" rel="noreferrer">
+
                           <ScrollText className="mr-2 h-4 w-4" />
                           Logs
-                        </Link>
-                      </Button>
-                      <Button size="sm" asChild>
-                        <Link href={`/pipeline/editor?id=${encodeURIComponent(pipeline.id)}`}>
+                      </LinkButton>
+                      <LinkButton size="sm" href={`/pipeline/editor?id=${encodeURIComponent(pipeline.id)}`}>
+
                           Editor
                           <ArrowRight className="ml-2 h-4 w-4" />
-                        </Link>
-                      </Button>
+
+                      </LinkButton>
                     </div>
                   </CardContent>
                 </Card>
@@ -142,27 +137,35 @@ export default async function PipelineInstancePage({
 
           {totalPages > 1 ? (
             <div className="flex items-center justify-between pt-2">
-              <Button variant="outlined" asChild disabled={currentPage <= 1}>
-                <Link
-                  href={currentPage <= 1 ? '/pipeline/instance' : `/pipeline/instance?page=${currentPage - 1}`}
-                  aria-disabled={currentPage <= 1}
-                >
-                  Previous
-                </Link>
-              </Button>
+              <LinkButton
+                variant="outlined"
+                href={currentPage <= 1 ? '/pipeline/instance' : `/pipeline/instance?page=${currentPage - 1}`}
+                aria-disabled={currentPage <= 1}
+                tabIndex={currentPage <= 1 ? -1 : undefined}
+                className={currentPage <= 1 ? 'pointer-events-none opacity-50' : undefined}
+                onClick={(event) => {
+                  if (currentPage <= 1) event.preventDefault();
+                }}
+              >
+                Previous
+              </LinkButton>
 
               <div className="text-sm text-muted-foreground">
                 Page {currentPage} of {totalPages}
               </div>
 
-              <Button variant="outlined" asChild disabled={currentPage >= totalPages}>
-                <Link
-                  href={currentPage >= totalPages ? `/pipeline/instance?page=${totalPages}` : `/pipeline/instance?page=${currentPage + 1}`}
-                  aria-disabled={currentPage >= totalPages}
-                >
-                  Next
-                </Link>
-              </Button>
+              <LinkButton
+                variant="outlined"
+                href={currentPage >= totalPages ? `/pipeline/instance?page=${totalPages}` : `/pipeline/instance?page=${currentPage + 1}`}
+                aria-disabled={currentPage >= totalPages}
+                tabIndex={currentPage >= totalPages ? -1 : undefined}
+                className={currentPage >= totalPages ? 'pointer-events-none opacity-50' : undefined}
+                onClick={(event) => {
+                  if (currentPage >= totalPages) event.preventDefault();
+                }}
+              >
+                Next
+              </LinkButton>
             </div>
           ) : null}
         </div>

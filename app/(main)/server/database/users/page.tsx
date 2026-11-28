@@ -5,7 +5,6 @@ import {
     CardTitle,
 } from "@neup/components/ui/card";
 import { Badge } from "@neup/components/ui/badge";
-import { Button } from "@neup/components/ui/button";
 import { PageTitle } from "@/components/page-header";
 import {
     Database,
@@ -33,6 +32,7 @@ import {
     resolveSelectedServerId
 } from "../route-helpers";
 import { cn } from "@neup/core/utils";
+import { LinkButton } from '@neup/components/ui/link-button';
 
 export const metadata: Metadata = {
     title: "Database Users | Neup.Cloud",
@@ -111,9 +111,9 @@ export default async function ServerDatabaseUsersPage({ searchParams }: Props) {
                     <p className="mt-2 text-muted-foreground max-w-sm mx-auto">
                         You need to select a server before you can manage database users.
                     </p>
-                    <Button asChild className="mt-6" variant="outlined">
-                        <Link href="/servers">Go to Servers</Link>
-                    </Button>
+                    <LinkButton className="mt-6" variant="outlined" href="/servers">
+                        Go to Servers
+                    </LinkButton>
                 </Card>
             ) : (
                 <>

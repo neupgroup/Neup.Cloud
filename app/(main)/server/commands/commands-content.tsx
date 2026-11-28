@@ -44,6 +44,7 @@ import { differenceInDays, differenceInHours, format, formatDistanceToNow } from
 import { useSelectedServerId } from '@/hooks/use-selected-server';
 import { resolveSelectedServerValue, withSelectedServerQuery } from '@/helpers/navigation';
 import { PageTitle } from '@/components/page-header';
+import { LinkButton } from '@neup/components/ui/link-button';
 
 /*
 ::neup.documentation::server-commands-page
@@ -710,9 +711,9 @@ export function CommandsContent({ mode = 'dashboard' }: { mode?: CommandsPageMod
 
               {showDashboard && savedCommands.length >= 5 && (
                 <div className="flex justify-start">
-                    <Button variant="outlined" asChild>
-                      <Link href={withSelectedServerQuery(savedCommandsHref, effectiveSelectedServer)}>View more</Link>
-                    </Button>
+                    <LinkButton variant="outlined" href={withSelectedServerQuery(savedCommandsHref, effectiveSelectedServer)}>
+                      View more
+                    </LinkButton>
                   </div>
                 )}
             </>
@@ -759,9 +760,9 @@ export function CommandsContent({ mode = 'dashboard' }: { mode?: CommandsPageMod
 
               {showDashboard ? (
                 <div className="flex justify-start p-0">
-                  <Button variant="outlined" asChild>
-                    <Link href={withSelectedServerQuery(historyHref, effectiveSelectedServer)}>View more</Link>
-                  </Button>
+                  <LinkButton variant="outlined" href={withSelectedServerQuery(historyHref, effectiveSelectedServer)}>
+                    View more
+                  </LinkButton>
                 </div>
               ) : (
                 <div className="flex justify-start gap-2">

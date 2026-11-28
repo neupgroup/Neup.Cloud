@@ -6,7 +6,7 @@ import { getSystemUsers } from "@/services/server/firewall-users-service";
 import UsersList from "./users-list";
 import { Card, CardHeader, CardTitle } from "@neup/components/ui/card";
 import Link from "next/link";
-import { Button } from "@neup/components/ui/button";
+import { LinkButton } from '@neup/components/ui/link-button';
 
 export const metadata: Metadata = {
     title: 'Users | Firewall | Neup.Cloud',
@@ -26,9 +26,9 @@ export default async function UsersPage() {
                         <CardTitle>No Server Selected</CardTitle>
                     </CardHeader>
                     <p className="text-muted-foreground mb-4">Please select a server to manage users.</p>
-                    <Button asChild>
-                        <Link href="/servers">Go to Servers</Link>
-                    </Button>
+                    <LinkButton href="/servers">
+                        Go to Servers
+                    </LinkButton>
                 </Card>
             </div>
         );

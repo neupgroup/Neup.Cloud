@@ -12,10 +12,10 @@ import { Network, Server } from "lucide-react";
 import { Metadata } from "next";
 import Link from 'next/link';
 import { Card } from '@neup/components/ui/card';
-import { Button } from '@neup/components/ui/button';
 import NetworkClient from "./network-client";
 import { getServer } from "@/services/server/server-service";
 import { withSelectedServerQuery } from "@/helpers/navigation";
+import { LinkButton } from '@neup/components/ui/link-button';
 
 export const metadata: Metadata = {
     title: 'Network Rules | Firewall | Neup.Cloud',
@@ -51,9 +51,9 @@ export default async function NetworkRulesPage({
                     <p className="mt-1 text-sm text-muted-foreground">
                         Please go to the servers page and select a server to manage.
                     </p>
-                    <Button asChild className="mt-4">
-                        <Link href="/server/list">Go to Servers</Link>
-                    </Button>
+                    <LinkButton className="mt-4" href="/server/list">
+                        Go to Servers
+                    </LinkButton>
                 </Card>
             ) : (
                 <NetworkClient serverId={serverId} />

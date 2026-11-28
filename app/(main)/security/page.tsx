@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { Card } from '@neup/components/ui/card';
-import { Button } from '@neup/components/ui/button';
 import { PageTitle } from '@/components/page-header';
+import { LinkButton } from '@neup/components/ui/link-button';
 
 export const metadata: Metadata = {
   title: 'Security, Neup.Cloud',
@@ -22,9 +22,9 @@ export default function SecurityPage() {
         <p className="mt-2 text-sm text-muted-foreground">
           Configure traffic filtering and protection policies.
         </p>
-        <Button asChild className="mt-4">
-          <Link href="/security/ddos">Open DDoS Settings</Link>
-        </Button>
+        <LinkButton className="mt-4" href="/security/ddos">
+          Open DDoS Settings
+        </LinkButton>
       </Card>
     </div>
   );

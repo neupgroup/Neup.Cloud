@@ -17,6 +17,7 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:studio": "prisma studio",
+    "colors:generate": "node scripts/generate-derived-css.mjs",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "gen.key": "mkdir keys && cd keys && mkdir communication && cd communication && mkdir github && cd github && openssl genpkey -algorithm RSA -out ./private.pem -pkeyopt rsa_keygen_bits:4096 && openssl pkey -in ./private.pem -pubout -out ./public.pem"

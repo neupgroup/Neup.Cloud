@@ -41,6 +41,7 @@ import { useToast } from '@neup/core/hooks/useToast';
 import { PageTitleBack } from '@/components/page-header';
 import { useSelectedServerId } from '@/hooks/use-selected-server';
 import { resolveSelectedServerValue, withSelectedServerQuery } from '@/helpers/navigation';
+import { LinkButton } from '@neup/components/ui/link-button';
 
 export default function CommandDetailPage({ params }: { params: { id: string } }) {
     const { id } = params;
@@ -165,9 +166,9 @@ export default function CommandDetailPage({ params }: { params: { id: string } }
             <div className="flex flex-col items-center justify-center p-12 text-center">
                 <h2 className="text-xl font-semibold mb-2">Command Not Found</h2>
                 <p className="text-muted-foreground mb-4">The command you are looking for does not exist or has been deleted.</p>
-                <Button asChild variant="outlined">
-                    <Link href={withSelectedServerQuery('/server/commands', selectedServerFromUrl)}>Back to Commands</Link>
-                </Button>
+                <LinkButton variant="outlined" href={withSelectedServerQuery('/server/commands', selectedServerFromUrl)}>
+                    Back to Commands
+                </LinkButton>
             </div>
         )
     }

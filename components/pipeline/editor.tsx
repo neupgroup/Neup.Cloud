@@ -63,6 +63,7 @@ import {
 } from '@/components/pipeline/node/registry';
 import { cn } from '@neup/core/utils';
 import { PipelineContextMenu } from '@/components/pipeline/pipeline-context-menu';
+import { LinkButton } from '@neup/components/ui/link-button';
 
 type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
@@ -1490,16 +1491,11 @@ function PipelineEditorCanvas({
 
             <div className="flex flex-wrap items-center gap-2">
               {currentPipelineId ? (
-                <Button variant="outlined" className="rounded-full border-slate-200 bg-white" asChild>
-                  <Link
-                    href={`/pipeline/instance/${currentPipelineId}/logs`}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
+                <LinkButton variant="outlined" className="rounded-full border-slate-200 bg-white" href={`/pipeline/instance/${currentPipelineId}/logs`} target="_blank" rel="noreferrer">
+
                     <TerminalSquare className="mr-2 h-4 w-4" />
                     Logs
-                  </Link>
-                </Button>
+                </LinkButton>
               ) : (
                 <Button variant="outlined" className="rounded-full border-slate-200 bg-white" disabled>
                   <TerminalSquare className="mr-2 h-4 w-4" />
