@@ -13,7 +13,7 @@ export type ServerApplication = { id: string; name: string; language?: string; l
 export type PackageUpdate = { name: string; currentVersion: string; newVersion: string; architecture: string; path: string };
 export type ServerPackageDetails = { raw: string; description: string; homepage: string | null };
 
-type ServerListResponse = { servers?: Server[]; error?: string };
+type ServerListResponse = { result?: Server[]; error?: { description?: string } };
 type ServerConnectivityResponse = { result?: ServerConnectionStatus[]; error?: { description?: string } };
 
 export type ServerConnectionStatus = { id: string; online: boolean; checkedAt: string };
@@ -99,18 +99,18 @@ export async function runLiveServerCommand(token: string, serverId: string, inst
   return requestServerCommandApi<LiveCommandResult>(token, serverId, `/live/${encodeURIComponent(instanceId)}`, 'POST', { command });
 }
 
-// Fetch the authenticated account's servers from the existing Cloud MCP HTTP endpoint.
+// Fetch the authenticated account's servers from the dedicated bridge API.
 export async function getServers(token: string): Promise<Server[]> {
   if (!API_BASE_URL) throw new Error('Set EXPO_PUBLIC_API_BASE_URL to your Neup Cloud URL.');
   if (!token) throw new Error('Your sign-in session is missing. Please sign in again.');
 
-  const response = await fetch(`${API_BASE_URL}/bridge/mcp.v1/servers/list`, {
+  const response = await fetch(`${API_BASE_URL}/bridge/api.v1/servers`, {
     method: 'GET',
     headers: { Accept: 'application/json', 'x-auth': token },
   });
   const payload = await response.json() as ServerListResponse;
-  if (!response.ok) throw new Error(payload.error || 'Unable to load servers.');
-  return Array.isArray(payload.servers) ? payload.servers : [];
+  if (!response.ok || !payload.result) throw new Error(payload.error?.description || 'Unable to load servers.');
+  return payload.result;
 }
 
 // Load only servers that are enabled and have not passed their expiration date.
