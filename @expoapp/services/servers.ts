@@ -8,6 +8,9 @@ export type Server = {
   publicIp: string;
 };
 
+export type ServerApplication = { id: string; name: string; language?: string; location?: string; appIcon?: string | null };
+export type PackageUpdate = { name: string; currentVersion: string; newVersion: string; architecture: string; path: string };
+
 type ServerListResponse = { servers?: Server[]; error?: string };
 
 export type ServerUsage = {
@@ -33,6 +36,8 @@ type ServerUsageResponse = { result?: ServerUsage; error?: { description?: strin
 type ServerStatusResponse = { result?: ServerStatus; error?: { description?: string } };
 type ServerUsageLogsResponse = { result?: ServerUsageLogs; error?: { description?: string } };
 type ServerFilesResponse = { result?: { files: ServerFile[]; error?: string }; error?: { description?: string } };
+type ServerApplicationsResponse = { result?: ServerApplication[]; error?: { description?: string } };
+type PackageUpdatesResponse = { result?: PackageUpdate[]; error?: { description?: string } };
 
 // Fetch the authenticated account's servers from the existing Cloud MCP HTTP endpoint.
 export async function getServers(token: string): Promise<Server[]> {
@@ -93,6 +98,35 @@ export async function getServerFiles(token: string, serverId: string, path = '/'
     headers: { Accept: 'application/json', 'x-auth': token },
   });
   const payload = await response.json() as ServerFilesResponse;
+  console.log('[server file manager API] response', {
+    status: response.status,
+    ok: response.ok,
+    payload,
+  });
   if (!response.ok || !payload.result) throw new Error(payload.error?.description || 'Unable to list this directory.');
   return payload.result.files ?? [];
+}
+
+// Fetch applications mapped to a server using its authenticated API route.
+export async function getServerApplications(token: string, serverId: string): Promise<ServerApplication[]> {
+  if (!API_BASE_URL) throw new Error('Set EXPO_PUBLIC_API_BASE_URL to your Neup Cloud URL.');
+  const response = await fetch(`${API_BASE_URL}/bridge/api.v1/servers/${encodeURIComponent(serverId)}/applications`, {
+    method: 'GET',
+    headers: { Accept: 'application/json', 'x-auth': token },
+  });
+  const payload = await response.json() as ServerApplicationsResponse;
+  if (!response.ok || !payload.result) throw new Error(payload.error?.description || 'Unable to load server applications.');
+  return payload.result;
+}
+
+// Fetch system package updates for one account-authorized server.
+export async function getServerUpdates(token: string, serverId: string): Promise<PackageUpdate[]> {
+  if (!API_BASE_URL) throw new Error('Set EXPO_PUBLIC_API_BASE_URL to your Neup Cloud URL.');
+  const response = await fetch(`${API_BASE_URL}/bridge/api.v1/servers/${encodeURIComponent(serverId)}/updates`, {
+    method: 'GET',
+    headers: { Accept: 'application/json', 'x-auth': token },
+  });
+  const payload = await response.json() as PackageUpdatesResponse;
+  if (!response.ok || !payload.result) throw new Error(payload.error?.description || 'Unable to load server updates.');
+  return payload.result;
 }

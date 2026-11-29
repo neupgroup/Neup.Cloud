@@ -99,7 +99,7 @@ export default function ServerDetailScreen() {
           <NetworkUsageCard status={status} error={usageError} />
           <Text style={styles.sectionTitle}>Manage your server</Text>
           <Text style={styles.sectionDescription}>Choose an area to continue.</Text>
-          <ManagementLink title="Applications" description="Deploy and manage apps on this server." icon="▦" onPress={() => router.push(`/server/${encodeURIComponent(server.id)}/apps`)} />
+          <ManagementLink title="Applications" description="Deploy and manage apps on this server." icon="▦" onPress={() => router.push(`/applications?server=${encodeURIComponent(server.id)}`)} />
           <ManagementLink title="File manager" description="Browse files and folders on this server." icon="▤" onPress={() => router.push(`/server/${encodeURIComponent(server.id)}/files`)} />
           <ManagementLink title="Server settings" description="View server configuration and details." icon="⚙" onPress={() => {}} />
         </>}

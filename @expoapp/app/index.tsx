@@ -50,10 +50,10 @@ export default function HomeScreen() {
         ListHeaderComponent={
           <View style={styles.header}>
             <Text style={styles.eyebrow}>NEUP CLOUD</Text>
-            <Text style={styles.title}>Your infrastructure</Text>
-            <Text style={styles.subtitle}>Manage your servers from anywhere.</Text>
+            <Text style={styles.title}>Home</Text>
+            <Text style={styles.subtitle}>Your servers and infrastructure at a glance.</Text>
             <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>Servers</Text>
+              <Text style={styles.sectionTitle}>All servers</Text>
               <Text style={styles.count}>{servers.length}</Text>
             </View>
           </View>
