@@ -64,7 +64,7 @@ export default function HomeScreen() {
             {!!error && !loading && <Pressable onPress={() => { setLoading(true); void loadServers(); }}><Text style={styles.retry}>Try again</Text></Pressable>}
           </View>
         }
-        renderItem={({ item }) => <ServerCard server={item} />}
+        renderItem={({ item }) => <ServerCard server={item} onPress={() => router.push(`/server/${encodeURIComponent(item.id)}`)} />}
         ItemSeparatorComponent={() => <View style={{ height: spacing.md }} />}
       />
     </SafeAreaView>
@@ -72,9 +72,9 @@ export default function HomeScreen() {
 }
 
 // Show the identifying details and connection state for one server.
-function ServerCard({ server }: { server: Server }) {
+function ServerCard({ server, onPress }: { server: Server; onPress: () => void }) {
   return (
-    <View style={styles.card}>
+    <Pressable accessibilityRole="button" accessibilityLabel={`Manage ${server.name}`} onPress={onPress} style={styles.card}>
       <View style={styles.cardTop}>
         <View style={styles.serverIcon}><Text style={styles.serverIconText}>S</Text></View>
         <View style={styles.status}><View style={styles.statusDot} /><Text style={styles.statusText}>AVAILABLE</Text></View>
@@ -85,7 +85,7 @@ function ServerCard({ server }: { server: Server }) {
         <Text style={styles.provider}>{server.provider || server.type}</Text>
         <Text style={styles.manage}>MANAGE  ›</Text>
       </View>
-    </View>
+    </Pressable>
   );
 }
 

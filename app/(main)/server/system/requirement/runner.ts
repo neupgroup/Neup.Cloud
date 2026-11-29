@@ -3,7 +3,7 @@
 import { getServerForRunner } from '@/services/server/server-service';
 import { runCommandOnServer } from '@/services/server/ssh';
 
-import { executeCommand } from '@/services/server/commands/server-command-service';
+import { executeCommand } from '@/services/server/commands/run/service';
 
 export async function checkRequirementStep(serverId: string, command: string) {
     const server = await getServerForRunner(serverId);

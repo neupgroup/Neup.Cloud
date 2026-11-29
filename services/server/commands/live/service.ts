@@ -1,6 +1,7 @@
 'use server';
 
 import { runCommandOnServer } from '@/services/server/ssh';
+import { prisma } from '@neup/core/database/prisma';
 import { appendLiveSessionLog } from '@/services/saved-commands/saved-commands-service';
 import { createServerLog, updateServerLog } from '@/services/logs/server';
 import { getServerForRunner } from '@/services/server/server-runtime';
@@ -37,7 +38,7 @@ function isAcmeDnsSessionState(value: unknown): value is AcmeDnsSessionState {
   return candidate.kind === 'acme-dns' && typeof candidate.serverId === 'string' && typeof candidate.configName === 'string';
 }
 
-export async function initLiveSession(sessionId: string, serverId: string | undefined) {
+export async function initLiveSession(sessionId: string, serverId: string | undefined, accountId?: string) {
   const session = await getLiveSessionById(sessionId);
   if (session) {
     return session;
@@ -52,6 +53,7 @@ export async function initLiveSession(sessionId: string, serverId: string | unde
       commandName: 'Live Session (Active)',
       output: '',
       status: 'Running',
+      accountId,
     });
     serverLogId = log.id;
   }
@@ -91,11 +93,11 @@ export async function setAcmeDnsSession(sessionId: string, state: AcmeDnsSession
   }));
 }
 
-export async function executeLiveCommand(sessionId: string, serverId: string | undefined, command: string) {
+export async function executeLiveCommand(sessionId: string, serverId: string | undefined, command: string, accountId?: string) {
   let session = await getLiveSessionById(sessionId);
 
   if (!session) {
-    session = await initLiveSession(sessionId, serverId);
+    session = await initLiveSession(sessionId, serverId, accountId);
   }
 
   const currentCwd = session.cwd || '~';
@@ -134,7 +136,7 @@ export async function executeLiveCommand(sessionId: string, serverId: string | u
     }
   } else {
     try {
-      const server = await getServerForRunner(serverId);
+      const server = await getServerForRunner(serverId, accountId);
       if (!server || !server.username) {
         output = 'Error: Server not configured correctly for SSH.';
       } else {
@@ -183,4 +185,18 @@ export async function executeLiveCommand(sessionId: string, serverId: string | u
 
   await updateLiveSession(sessionId, { cwd: newCwd });
   return { output, cwd: newCwd };
+}
+
+// List live command sessions for a server.
+export async function getLiveCommandInstances(serverId: string) {
+  return prisma.liveSession.findMany({ where: { serverId }, orderBy: { createdAt: 'desc' } });
+}
+
+// Create or update a server-bound live command session.
+export async function saveLiveCommandInstance(sessionId: string, serverId: string, status?: string) {
+  const current = await getLiveSessionById(sessionId);
+  if (current && current.serverId !== serverId) throw new Error('Live instance belongs to another server.');
+  if (!current) return createLiveSession({ id: sessionId, serverLogId: null, serverId });
+  if (status) await updateLiveSession(sessionId, { status });
+  return getLiveSessionById(sessionId);
 }

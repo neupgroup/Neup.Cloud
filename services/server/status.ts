@@ -152,9 +152,10 @@ export type StatusData = {
 export async function getStatus(
     serverId: string,
     endTime?: number,
-    durationMinutes: number = 60
+    durationMinutes: number = 60,
+    accountId?: string
 ): Promise<{ data?: StatusData; error?: string }> {
-    const server = await getServerForRunner(serverId);
+    const server = await getServerForRunner(serverId, accountId);
     if (!server) return { error: 'Server not found.' };
     if (!server.username) return { error: 'Server SSH configuration is missing.' };
 

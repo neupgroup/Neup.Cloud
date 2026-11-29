@@ -1,8 +1,7 @@
 'use server';
 
 import { cookies } from 'next/headers';
-import { executeCommand } from '@/services/server/commands/server-command-service';
-import { executeQuickCommand } from '@/services/server/commands/server-command-service';
+import { executeCommand, executeQuickCommand } from '@/services/server/commands/run/service';
 
 async function resolveSelectedServerId(selectedServerId?: string | null) {
     const explicitServerId = selectedServerId?.trim();

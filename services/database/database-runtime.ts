@@ -23,7 +23,7 @@ import type {
 } from './engine-types';
 import { buildDatabaseBackupFilename, safeBackupFilenamePart } from './engine-types';
 import { getServerForRunner } from '@/services/server/server-service';
-import { executeCommand, executeQuickCommand } from '@/services/server/commands/server-command-service';
+import { executeCommand, executeQuickCommand } from '@/services/server/commands/run/service';
 
 // Import common operations
 import {

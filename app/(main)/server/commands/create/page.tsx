@@ -14,7 +14,7 @@ import { Checkbox } from '@neup/components/ui/checkbox';
 import { PageTitleBack } from '@/components/page-header';
 
 import { useToast } from '@neup/core/hooks/useToast';
-import { createSavedCommand } from '@/services/server/commands/server-command-service';
+import { createSavedCommand } from '@/services/server/commands/saved/service';
 import { VARIABLE_REGEX } from '@/services/saved-commands/types';
 import { serializeCommandSetCommands } from '@/services/server/commands/serialize';
 import { useSelectedServerId } from '@/hooks/use-selected-server';

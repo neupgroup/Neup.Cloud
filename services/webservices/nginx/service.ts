@@ -1,9 +1,9 @@
 'use server';
 
 import { runCommandOnServer } from '@/services/server/ssh';
-import { executeCommand, executeQuickCommand } from '@/services/server/commands/server-command-service';
+import { executeCommand, executeQuickCommand } from '@/services/server/commands/run/service';
 import { createContinuitySession, sendContinuityCommand } from '@/services/server/continuity-service';
-import { getAcmeDnsSession, initLiveSession, setAcmeDnsSession } from '@/services/server/live-command';
+import { getAcmeDnsSession, initLiveSession, setAcmeDnsSession } from '@/services/server/commands/live/service';
 import { getServerForRunner } from '@/services/server/server-service';
 import { getServerPublicIp as getServerPublicIpLogic } from '@/services/webservices/service';
 import { generateNginxConfigFromContext as generateNginxConfigFromContextLogic } from '@/services/webservices/nginx/config-generator';

@@ -30,8 +30,8 @@ function parsePsOutput(output: string): Process[] {
     return processes;
 }
 
-export async function getProcesses(serverId: string): Promise<{ processes?: Process[], error?: string }> {
-    const server = await getServerForRunner(serverId);
+export async function getProcesses(serverId: string, accountId?: string): Promise<{ processes?: Process[], error?: string }> {
+    const server = await getServerForRunner(serverId, accountId);
     if (!server) {
         return { error: 'Server not found.' };
     }
@@ -82,8 +82,8 @@ export async function getProcesses(serverId: string): Promise<{ processes?: Proc
     }
 }
 
-export async function killProcess(serverId: string, pid: string): Promise<{ success?: boolean, error?: string }> {
-    const server = await getServerForRunner(serverId);
+export async function killProcess(serverId: string, pid: string, accountId?: string): Promise<{ success?: boolean, error?: string }> {
+    const server = await getServerForRunner(serverId, accountId);
     if (!server) {
         return { error: 'Server not found.' };
     }

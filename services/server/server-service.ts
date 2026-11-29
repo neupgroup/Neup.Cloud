@@ -210,8 +210,8 @@ export async function getServer(id: string): Promise<Server | null> {
   return server ? (toPublicServer(server) as Server) : null;
 }
 
-export async function getServerForRunner(id: string) {
-  const accountId = await getCurrentAccountId();
+export async function getServerForRunner(id: string, accountIdOverride?: string) {
+  const accountId = accountIdOverride ?? await getCurrentAccountId();
   return getServerForRunnerLogic(id, accountId);
 }
 

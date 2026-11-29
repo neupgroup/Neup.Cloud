@@ -1,5 +1,5 @@
 import * as Git from '@/services/core/github';
-import { executeCommand } from '@/services/server/commands/service';
+import { executeCommand } from '@/services/server/commands/run/service';
 
 export async function performGitOperation({
   serverId,

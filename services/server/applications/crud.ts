@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { prisma } from '@neup/core/database/prisma';
 
 import { buildSupervisorServiceName, createApplication as createApplicationRecord, generateSupervisorServiceToken } from './create';
 import { deleteApplication as deleteApplicationRecord } from './delete';
@@ -31,9 +32,27 @@ export async function getApplication(id: string): Promise<Application | null> {
   return getApplicationRecord(id);
 }
 
-export async function createApplication(appData: CreateApplicationData) {
+// Load only applications mapped to the requested server.
+export async function getApplicationsForServer(serverId: string): Promise<Application[]> {
+  const rows = await prisma.applicationServerMap.findMany({
+    where: { serverId },
+    include: { application: true },
+    orderBy: { application: { createdAt: 'desc' } },
+  });
+  return rows.map((row: { application: unknown }) => row.application as Application);
+}
+
+// Load an application only when it is mapped to the requested server.
+export async function getApplicationForServer(applicationId: string, serverId: string): Promise<Application | null> {
+  const relation = await prisma.applicationServerMap.findUnique({
+    where: { applicationId_serverId: { applicationId, serverId } },
+  });
+  return relation ? getApplication(applicationId) : null;
+}
+
+export async function createApplication(appData: CreateApplicationData, serverId?: string) {
   const application = await createApplicationRecord(appData);
-  const selectedServerId = await getSelectedServerId();
+  const selectedServerId = serverId ?? await getSelectedServerId();
   await ensureInitialApplicationServerMap(application.id, selectedServerId);
   revalidatePath('/server/applications');
   return application.id;

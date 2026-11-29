@@ -131,22 +131,6 @@ export async function saveRunningProcesses(serverId: string) {
   return { success: true, output: saveResult.output };
 }
 
-export async function rebootSystem(serverId: string) {
-  if (!serverId) return { error: 'Server not selected' };
-
-  const result = await executeQuickCommand(serverId, 'sudo reboot');
-
-  if (
-    result.error &&
-    !result.error.toLowerCase().includes('closed') &&
-    !result.error.toLowerCase().includes('timeout') &&
-    !result.error.toLowerCase().includes('reset')
-  ) {
-    return { error: result.error };
-  }
-
-  return { success: true, message: 'Reboot initiated.' };
-}
 
 export async function getProcessDetails(provider: string, name: string, selectedServerId?: string | null) {
   const serverId = selectedServerId?.trim() || null;

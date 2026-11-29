@@ -35,7 +35,8 @@ import { Input } from '@neup/components/ui/input';
 import { Label } from '@neup/components/ui/label';
 
 import { getServers } from '@/services/server/server-service';
-import { getSavedCommands, deleteSavedCommand, executeSavedCommand } from '@/services/server/commands/server-command-service';
+import { getSavedCommands, deleteSavedCommand } from '@/services/server/commands/saved/service';
+import { executeSavedCommand } from '@/services/server/commands/run/service';
 import type { SavedCommand } from '@/services/saved-commands/types';
 import { useToast } from '@neup/core/hooks/useToast';
 import { PageTitleBack } from '@/components/page-header';

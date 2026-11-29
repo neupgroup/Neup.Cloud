@@ -1,5 +1,4 @@
 import { runCommandOnServer } from '@/services/server/ssh';
-import { createServerLog } from '@/services/logs/server';
 import { getServerByIdentifier } from '@/services/server/data';
 import { getCurrentAccountId } from '@/services/account-profile';
 
@@ -188,52 +187,3 @@ export async function getServerMemory(serverId: string) {
   }
 }
 
-export async function runCustomCommandOnServer(serverId: string, command: string) {
-  if (!serverId || !command) {
-    return { error: 'Server and command are required.' };
-  }
-
-  const server = await getServerForRunner(serverId);
-  if (!server) {
-    return { error: 'Server not found.' };
-  }
-  if (!server.username) {
-    return { error: 'No username or SSH authentication configured for this server.' };
-  }
-
-  try {
-    const result = await runCommandOnServer(
-      server.publicIp,
-      server.username,
-      server.privateKey,
-      command
-      ,
-      undefined,
-      undefined,
-      false, {}
-    );
-
-    const output = result.code === 0 ? result.stdout : result.stderr;
-    const status = result.code === 0 ? 'Success' : 'Error';
-
-    await createServerLog({
-      serverId,
-      command,
-      output,
-      status,
-      source: 'commands:custom',
-    });
-
-    return { output: output || `Command executed with status code ${result.code}.` };
-  } catch (error: any) {
-    await createServerLog({
-      serverId,
-      command,
-      output: error.message,
-      status: 'Error',
-      source: 'commands:custom',
-    });
-
-    return { error: `Failed to execute command: ${error.message}` };
-  }
-}

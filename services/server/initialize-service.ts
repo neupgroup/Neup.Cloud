@@ -23,7 +23,7 @@ actions stay in the existing system requirement pages.
 'use server';
 
 import { checkPortConnectivity } from '@/services/server/firewall/firewall-service';
-import { executeCommand } from '@/services/server/commands/server-command-service';
+import { executeCommand } from '@/services/server/commands/run/service';
 import { requirements } from '@/services/server/requirement-list';
 import { getServerForRunner } from '@/services/server/server-service';
 import { runCommandOnServer, type SshExecutionResult } from '@/services/server/ssh';

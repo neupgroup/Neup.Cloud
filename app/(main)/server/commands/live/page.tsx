@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 
 import { getServer } from '@/services/server/server-service';
-import { endLiveSession, executeLiveCommand, initLiveSession } from '@/services/server/live-command';
+import { endLiveSession, executeLiveCommand, initLiveSession } from '@/services/server/commands/live/service';
 import { useSelectedServerId } from '@/hooks/use-selected-server';
 import { useServerName } from '@/hooks/use-server-name';
 import { Button } from '@neup/components/ui/button';

@@ -23,9 +23,10 @@ async function executeSingleCommand(
   originalCommandTemplate: string,
   commandName?: string,
   variables: Record<string, any> = {},
-  source?: string | null
+  source?: string | null,
+  accountId?: string
 ): Promise<{ logId: string; status: 'Success' | 'Error'; output: string }> {
-  const server = await getServerForRunner(serverId);
+  const server = await getServerForRunner(serverId, accountId);
   if (!server) {
     throw new Error('Server not found.');
   }
@@ -40,6 +41,7 @@ async function executeSingleCommand(
     output: 'Executing command...',
     status: 'pending',
     source: source ?? null,
+    accountId,
   });
 
   let finalOutput = '';
@@ -91,27 +93,28 @@ export async function executeCommand(
   command: string,
   commandName?: string,
   displayCommand?: string,
-  source?: string | null
+  source?: string | null,
+  accountId?: string
 ) {
   if (!serverId) {
     return { error: 'Server not selected' };
   }
 
   try {
-    const result = await executeSingleCommand(serverId, command, displayCommand || command, commandName, {}, source);
+    const result = await executeSingleCommand(serverId, command, displayCommand || command, commandName, {}, source, accountId);
     return { output: result.output, error: result.status === 'Error' ? result.output : undefined };
   } catch (error: any) {
     return { error: error.message };
   }
 }
 
-export async function executeQuickCommand(serverId: string, command: string) {
+export async function executeQuickCommand(serverId: string, command: string, accountId?: string) {
   if (!serverId) {
     return { error: 'Server not selected' };
   }
 
   try {
-    const server = await getServerForRunner(serverId);
+    const server = await getServerForRunner(serverId, accountId);
     if (!server) {
       return { error: 'Server not found' };
     }
@@ -151,14 +154,15 @@ export async function executeSavedCommand(
   serverId: string,
   savedCommandId: string,
   variables: Record<string, string> = {},
-  source?: string | null
+  source?: string | null,
+  accountId?: string
 ) {
   const savedCommand = await getSavedCommandById(savedCommandId);
   if (!savedCommand) {
     throw new Error('Saved command not found.');
   }
 
-  const server = await getServerForRunner(serverId);
+  const server = await getServerForRunner(serverId, accountId);
   if (!server) {
     throw new Error('Target server not found.');
   }
@@ -189,13 +193,13 @@ export async function executeSavedCommand(
   }
 
   const combinedVariables = { ...variables, ...universalVars };
-  const mainResult = await executeSingleCommand(serverId, processedCommand, commandTemplate, undefined, combinedVariables, source ?? null);
+  const mainResult = await executeSingleCommand(serverId, processedCommand, commandTemplate, undefined, combinedVariables, source ?? null, accountId);
 
   for (const nextCommandId of savedCommand.nextCommands ?? []) {
     if (mainResult.status !== 'Success') {
       break;
     }
-    await executeSavedCommand(serverId, nextCommandId, variables);
+    await executeSavedCommand(serverId, nextCommandId, variables, undefined, accountId);
   }
 
   return mainResult;

@@ -1,6 +1,6 @@
 'use server';
 
-import { executeCommand } from '@/services/server/commands/server-command-service';
+import { executeCommand } from '@/services/server/commands/run/service';
 import { cookies } from 'next/headers';
 
 /**

@@ -21,9 +21,10 @@ import {
   SelectValue,
 } from '@neup/components/ui/select';
 import { getServers } from '@/services/server/server-service';
-import { getSavedCommands, executeSavedCommand } from '@/services/server/commands/server-command-service';
-import { getServerLogs } from '@/services/server/server-file-service';
-import { runCustomCommandOnServer } from '@/services/server/server-file-service';
+import { getSavedCommands } from '@/services/server/commands/saved/service';
+import { executeSavedCommand } from '@/services/server/commands/run/service';
+import { getServerLogs } from '@/services/server/commands/logs/service';
+import { runCustomCommandOnServer } from '@/services/server/commands/run/custom';
 import { Label } from '@neup/components/ui/label';
 import { Textarea } from '@neup/components/ui/textarea';
 import { useToast } from '@neup/core/hooks/useToast';

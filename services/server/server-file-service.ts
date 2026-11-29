@@ -4,25 +4,9 @@ import { revalidatePath } from 'next/cache';
 import fs from 'fs/promises';
 import os from 'os';
 import path from 'path';
-import { getCommandLog } from '@/services/logs/command-log';
-import { runCustomCommandOnServer as runCustomCommandOnServerLogic } from '@/services/server/server-runtime';
 import { runCommandOnServer, uploadFileToServer } from '@/services/server/ssh';
 import { getServerForRunner } from '@/services/server/server-service';
 import type { FileOrFolder, FileSearchResult } from '@/services/server/server-file-types';
-
-export async function runCustomCommandOnServer(serverId: string, command: string) {
-  const result = await runCustomCommandOnServerLogic(serverId, command);
-  revalidatePath(`/servers/${serverId}`);
-  return result;
-}
-
-export async function rebootServer(serverId: string) {
-  return runCustomCommandOnServer(serverId, 'sudo reboot');
-}
-
-export async function getServerLogs(serverId: string) {
-  return getCommandLog({ serverId });
-}
 
 function parseLsOutput(output: string): FileOrFolder[] {
   if (!output) return [];
@@ -70,9 +54,10 @@ function parseLsOutput(output: string): FileOrFolder[] {
 export async function browseDirectory(
   serverId: string,
   targetPath: string,
-  rootMode = false
+  rootMode = false,
+  accountId?: string
 ): Promise<{ files: FileOrFolder[]; error?: string }> {
-  const server = await getServerForRunner(serverId);
+  const server = await getServerForRunner(serverId, accountId);
   if (!server) {
     return { files: [], error: 'Server not found.' };
   }
@@ -339,9 +324,10 @@ export async function searchFilesOnServer(
   query: string,
   extensions: string[] = [],
   rootMode = false,
-  limit = 200
+  limit = 200,
+  accountId?: string
 ): Promise<{ results: FileSearchResult[]; truncated: boolean; error?: string }> {
-  const server = await getServerForRunner(serverId);
+  const server = await getServerForRunner(serverId, accountId);
   if (!server) return { results: [], truncated: false, error: 'Server not found.' };
   if (!server.username) {
     return { results: [], truncated: false, error: 'No username or SSH authentication configured for this server.' };
