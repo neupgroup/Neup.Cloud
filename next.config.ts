@@ -1,15 +1,10 @@
 import type { NextConfig } from 'next';
 
-const basePath = process.env.NEXT_PUBLIC_APP_BASEPATH ?? '/cloud';
-
 const nextConfig: NextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
-  basePath,
-  env: {
-    NEXT_PUBLIC_APP_BASEPATH: basePath,
-  },
+  basePath: '/cloud',
   allowedDevOrigins: ['dev.neupgroup.com'],
   turbopack: {
     root: __dirname,
