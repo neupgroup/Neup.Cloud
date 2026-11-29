@@ -41,6 +41,9 @@ export type ServerStatus = {
 export type ServerUsageLogs = Pick<ServerStatus, 'cpuHistory' | 'ramHistory' | 'networkHistory' | 'temperatureHistory' | 'temperatureSupported'>;
 
 export type ServerFile = { name: string; type: 'directory' | 'file' | 'symlink'; size: number; lastModified: string; permissions: string; linkTarget?: string };
+export type ServerProcess = { pid: string; user: string; cpu: string; memory: string; name: string };
+export type ServerProcessConnection = { protocol: string; localAddress: string; peerAddress: string; state: string; process: string; pid: string; port: string; command?: string; application?: { id: string; name: string } };
+export type ServerProcessOverview = { processes: ServerProcess[]; connections: ServerProcessConnection[]; connectionError?: string };
 export type SavedServerCommand = { id: string; name: string; command: string; description?: string };
 export type ServerCommandLog = { id: string; command: string; commandName?: string; output?: string; status: string; runAt: string; source?: string | null };
 export type LiveCommandInstance = { id: string; cwd?: string; status?: string; createdAt?: string };
@@ -56,6 +59,37 @@ type PackageUpdatesResponse = { result?: PackageUpdate[]; error?: { description?
 type ServerPackageDetailsResponse = { result?: ServerPackageDetails; error?: { description?: string } };
 type ServerPackageUpdateResponse = { result?: { success: boolean; output?: string }; error?: { description?: string } };
 type ServerCommandResponse<T> = { result?: T; error?: { description?: string } };
+type ServerProcessResponse<T> = { result?: T; error?: { description?: string } };
+
+// Load server processes and their listening port/application details.
+export async function getServerProcesses(token: string, serverId: string, search = ''): Promise<ServerProcessOverview> {
+  const query = search.trim() ? `?search=${encodeURIComponent(search.trim())}` : '';
+  return requestServerProcessApi<ServerProcessOverview>(token, serverId, query);
+}
+
+// Load one process by its numeric operating-system PID.
+export async function getServerProcess(token: string, serverId: string, processId: string): Promise<ServerProcess> {
+  return requestServerProcessApi<ServerProcess>(token, serverId, `/${encodeURIComponent(processId)}`);
+}
+
+// Terminate one process on the selected server.
+export async function killServerProcess(token: string, serverId: string, processId: string): Promise<{ success: boolean }> {
+  return requestServerProcessApi<{ success: boolean }>(token, serverId, `/${encodeURIComponent(processId)}`, 'PATCH');
+}
+
+// Send an authenticated request to the process inventory and control API.
+async function requestServerProcessApi<T>(token: string, serverId: string, endpoint: string, method = 'GET'): Promise<T> {
+  if (!API_BASE_URL) throw new Error('Set EXPO_PUBLIC_API_BASE_URL to your Neup Cloud URL.');
+  const response = await fetch(`${API_BASE_URL}/bridge/api.v1/servers/${encodeURIComponent(serverId)}/processes${endpoint}`, {
+    method,
+    headers: { Accept: 'application/json', 'x-auth': token },
+  });
+  const payload = await readJsonResponse<ServerProcessResponse<T>>(response);
+  if (!response.ok || payload?.result === undefined || payload.result === null) {
+    throw new Error(payload?.error?.description || `Unable to complete the process request (HTTP ${response.status}).`);
+  }
+  return payload.result;
+}
 
 // Send one authenticated request to a server command endpoint.
 async function requestServerCommandApi<T>(token: string, serverId: string, endpoint: string, method = 'GET', body?: Record<string, unknown>): Promise<T> {

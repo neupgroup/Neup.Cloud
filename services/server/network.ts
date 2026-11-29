@@ -85,8 +85,8 @@ function parseSsOutput(output: string): NetworkConnection[] {
     return connections;
 }
 
-export async function getNetworkConnections(serverId: string): Promise<{ connections?: NetworkConnection[], error?: string }> {
-    const server = await getServerForRunner(serverId);
+export async function getNetworkConnections(serverId: string, accountId?: string): Promise<{ connections?: NetworkConnection[], error?: string }> {
+    const server = await getServerForRunner(serverId, accountId);
     if (!server) {
         return { error: 'Server not found.' };
     }

@@ -105,6 +105,7 @@ export default function ServerDetailScreen() {
           <Text style={styles.sectionDescription}>Choose an area to continue.</Text>
           {server ? <>
             <ManagementLink title="Applications" description="View app status, logs, files, and controls." icon="▦" onPress={() => router.push(`/server/${encodeURIComponent(server.id)}/apps`)} />
+            <ManagementLink title="Processes & ports" description="Search running processes and see which apps use each port." icon="⌁" onPress={() => router.push(`/server/${encodeURIComponent(server.id)}/processes`)} />
             <ManagementLink title="File manager" description="Browse files and folders on this server." icon="▤" onPress={() => router.push(`/server/${encodeURIComponent(server.id)}/files`)} />
             <ManagementLink title="Commands" description="Run commands and review terminal sessions." icon="$" onPress={() => router.push(`/server/${encodeURIComponent(server.id)}/commands`)} />
             <ManagementLink title="System updates" description="Review available package updates." icon="↻" onPress={() => router.push(`/server/${encodeURIComponent(server.id)}/updates`)} />
