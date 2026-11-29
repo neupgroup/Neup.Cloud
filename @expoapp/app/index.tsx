@@ -1,29 +1,44 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { colors, spacing } from '@/base/theme';
+import { useRouter } from 'expo-router';
+import { colors, spacing } from '@base/theme';
 import { getServers, type Server } from '@/services/servers';
+import { useAuthSession } from '@/@neup/auth/AuthSessionProvider';
 
 // Render the signed-in account's server overview using the cloud bridge API.
 export default function HomeScreen() {
+  const router = useRouter();
+  const session = useAuthSession();
   const [servers, setServers] = useState<Server[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
 
   const loadServers = useCallback(async () => {
+    if (!session.token) return;
     setError('');
     try {
-      setServers(await getServers());
+      setServers(await getServers(session.token));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Unable to load servers.');
     } finally {
       setLoading(false);
       setRefreshing(false);
     }
-  }, []);
+  }, [session.token]);
 
-  useEffect(() => { void loadServers(); }, [loadServers]);
+  useEffect(() => {
+    if (!session.loading && !session.authenticated) router.replace('/auth');
+  }, [router, session.authenticated, session.loading]);
+
+  useEffect(() => {
+    if (session.token) void loadServers();
+  }, [session.token, loadServers]);
+
+  if (session.loading || !session.authenticated) {
+    return <SafeAreaView style={styles.safe}><View style={styles.message}><ActivityIndicator color={colors.accent} /></View></SafeAreaView>;
+  }
 
   return (
     <SafeAreaView style={styles.safe}>
