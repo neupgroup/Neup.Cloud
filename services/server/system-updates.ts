@@ -168,8 +168,9 @@ export async function getInstalledPackages(serverId: string) {
     }
 }
 
-export async function getPackageDetails(serverId: string, packageName: string) {
-    const server = await getServerForRunner(serverId);
+export async function getPackageDetails(serverId: string, packageName: string, accountId?: string) {
+    if (!isValidPackageName(packageName)) return { error: 'Invalid package name.' };
+    const server = await getServerForRunner(serverId, accountId);
     if (!server || !server.username) {
         return { error: 'Server not found.' };
     }
@@ -210,8 +211,9 @@ export async function getPackageDetails(serverId: string, packageName: string) {
     }
 }
 
-export async function updatePackage(serverId: string, packageName: string) {
-    const server = await getServerForRunner(serverId);
+export async function updatePackage(serverId: string, packageName: string, accountId?: string) {
+    if (!isValidPackageName(packageName)) return { error: 'Invalid package name.' };
+    const server = await getServerForRunner(serverId, accountId);
     if (!server || !server.username) return { error: 'Server configuration missing.' };
 
     try {
@@ -234,4 +236,9 @@ export async function updatePackage(serverId: string, packageName: string) {
     } catch (e: any) {
         return { error: e.message };
     }
+}
+
+// Accept Debian package names, including optional multi-architecture suffixes.
+function isValidPackageName(packageName: string) {
+    return /^[a-zA-Z0-9][a-zA-Z0-9+.-]*(?::[a-zA-Z0-9][a-zA-Z0-9-]*)?$/.test(packageName);
 }
