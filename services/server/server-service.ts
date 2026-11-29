@@ -216,7 +216,8 @@ export async function getServerForRunner(id: string, accountIdOverride?: string)
 }
 
 export async function checkServerConnection(
-  serverId: string
+  serverId: string,
+  accountIdOverride?: string
 ): Promise<{
   success: boolean;
   message: string;
@@ -226,7 +227,7 @@ export async function checkServerConnection(
     throw new Error('Server ID is required.');
   }
 
-  const accountId = await getCurrentAccountId();
+  const accountId = accountIdOverride ?? await getCurrentAccountId();
   const server = accountId ? await getServerById(serverId, accountId) : null;
 
   if (!server) {
@@ -245,7 +246,7 @@ export async function checkServerConnection(
       'echo "Connection test successful"',
       undefined,
       undefined,
-      false,
+      true,
       {}
     );
 
@@ -269,6 +270,22 @@ export async function checkServerConnection(
       checkedAt: new Date().toISOString(),
     };
   }
+}
+
+// Check SSH reachability for every server the account can access.
+export async function checkServersConnectionStatuses(accountIdOverride?: string) {
+  const accountId = accountIdOverride ?? await getCurrentAccountId();
+  if (!accountId) return [];
+
+  const servers = await getServersData(accountId);
+  return Promise.all(servers.map(async (server) => {
+    try {
+      const status = await checkServerConnection(server.id, accountId);
+      return { id: server.id, online: status.success, checkedAt: status.checkedAt ?? new Date().toISOString() };
+    } catch {
+      return { id: server.id, online: false, checkedAt: new Date().toISOString() };
+    }
+  }));
 }
 
 export async function generateSshKeyPair(input?: {

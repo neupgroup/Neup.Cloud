@@ -14,6 +14,9 @@ export type PackageUpdate = { name: string; currentVersion: string; newVersion: 
 export type ServerPackageDetails = { raw: string; description: string; homepage: string | null };
 
 type ServerListResponse = { servers?: Server[]; error?: string };
+type ServerConnectivityResponse = { result?: ServerConnectionStatus[]; error?: { description?: string } };
+
+export type ServerConnectionStatus = { id: string; online: boolean; checkedAt: string };
 
 export type ServerUsage = {
   memory: { totalBytes: number; usedBytes: number; percentage: number };
@@ -114,6 +117,18 @@ export async function getServers(token: string): Promise<Server[]> {
 export async function getActiveServers(token: string): Promise<Server[]> {
   const servers = await getServers(token);
   return servers.filter(isActiveServer);
+}
+
+// Check which accessible servers currently accept their SSH credentials.
+export async function getServerConnectionStatuses(token: string): Promise<ServerConnectionStatus[]> {
+  if (!API_BASE_URL) throw new Error('Set EXPO_PUBLIC_API_BASE_URL to your Neup Cloud URL.');
+  const response = await fetch(`${API_BASE_URL}/bridge/api.v1/servers/connectivity`, {
+    method: 'GET',
+    headers: { Accept: 'application/json', 'x-auth': token },
+  });
+  const payload = await response.json() as ServerConnectivityResponse;
+  if (!response.ok || !payload.result) throw new Error(payload.error?.description || 'Unable to check server connectivity.');
+  return payload.result;
 }
 
 // Interpret server lifecycle metadata using the same active-state rules as the web homepage.

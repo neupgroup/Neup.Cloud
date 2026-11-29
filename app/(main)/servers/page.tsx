@@ -24,6 +24,12 @@ import type { Server } from '@/services/server/types';
 import { selectServer } from '@/helpers/selection';
 import { useSelectedServerId } from '@/hooks/use-selected-server';
 
+const APP_BASEPATH = process.env.NEXT_PUBLIC_APP_BASEPATH ?? '';
+
+type ConnectivityResponse = {
+  result?: Array<{ id: string; online: boolean }>;
+};
+
 export default function ServersPage() {
   const router = useRouter();
   const selectedServerId = useSelectedServerId();
@@ -31,6 +37,7 @@ export default function ServersPage() {
   const [servers, setServers] = useState<Server[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [switchingId, setSwitchingId] = useState<string | null>(null);
+  const [connectivity, setConnectivity] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     let isMounted = true;
@@ -42,6 +49,14 @@ export default function ServersPage() {
         if (isMounted) {
           setServers(data);
         }
+        void fetch(`${APP_BASEPATH}/bridge/api.v1/servers/connectivity`, { cache: 'no-store' })
+          .then(async (response) => {
+            if (!response.ok) return;
+            const payload = await response.json() as ConnectivityResponse;
+            if (!isMounted || !payload.result) return;
+            setConnectivity(Object.fromEntries(payload.result.map((item) => [item.id, item.online])));
+          })
+          .catch(() => undefined);
       } finally {
         if (isMounted) {
           setIsLoading(false);
@@ -115,8 +130,13 @@ export default function ServersPage() {
                   onClick={() => handleSwitch(server.id)}
                 >
                   <span className="flex items-center gap-2">
-                    <ServerIcon className="h-4 w-4" />
-                    {server.name}
+                    <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted text-sm font-semibold text-foreground">
+                      {server.name.trim().charAt(0).toUpperCase() || <ServerIcon className="h-4 w-4" />}
+                    </span>
+                    <span className="flex items-center gap-2">
+                      <span aria-label={connectivity[server.id] ? 'Server reachable' : 'Server status unknown or unreachable'} className={`h-2 w-2 rounded-full ${connectivity[server.id] ? 'bg-emerald-500' : 'bg-gray-400'}`} />
+                      {server.name}
+                    </span>
                   </span>
                   {switchingId === server.id ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
