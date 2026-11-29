@@ -9,7 +9,9 @@ export type Server = {
   moreDetails?: string | null;
 };
 
-export type ServerApplication = { id: string; name: string; language?: string; location?: string; appIcon?: string | null };
+export type ServerApplication = { id: string; name: string; language?: string; location?: string; repository?: string; appIcon?: string | null; information?: { supervisorServiceName?: string } };
+export type ServerApplicationStatus = { processStatus: 'running' | 'stopped' | 'error' | 'not_running' | 'unknown'; availability: 'active' | 'inactive' | 'checking' | 'unknown'; uptime: string; metrics: { memory?: string; cpu?: string }; lastChecked: string; details?: string };
+export type ServerApplicationLog = { kind: 'terminal' | 'error'; output: string };
 export type PackageUpdate = { name: string; currentVersion: string; newVersion: string; architecture: string; path: string };
 export type ServerPackageDetails = { raw: string; description: string; homepage: string | null };
 
@@ -45,6 +47,7 @@ type ServerStatusResponse = { result?: ServerStatus; error?: { description?: str
 type ServerUsageLogsResponse = { result?: ServerUsageLogs; error?: { description?: string } };
 type ServerFilesResponse = { result?: { files: ServerFile[]; error?: string }; error?: { description?: string } };
 type ServerApplicationsResponse = { result?: ServerApplication[]; error?: { description?: string } };
+type ServerApplicationResponse<T> = { result?: T; error?: { description?: string } };
 type PackageUpdatesResponse = { result?: PackageUpdate[]; error?: { description?: string } };
 type ServerPackageDetailsResponse = { result?: ServerPackageDetails; error?: { description?: string } };
 type ServerPackageUpdateResponse = { result?: { success: boolean; output?: string }; error?: { description?: string } };
@@ -233,6 +236,49 @@ export async function getServerApplications(token: string, serverId: string): Pr
   });
   const payload = await response.json() as ServerApplicationsResponse;
   if (!response.ok || !payload.result) throw new Error(payload.error?.description || 'Unable to load server applications.');
+  return payload.result;
+}
+
+// Fetch one application mapped to a server.
+export async function getServerApplication(token: string, serverId: string, applicationId: string): Promise<ServerApplication> {
+  return requestApplicationApi<ServerApplication>(token, serverId, `/${encodeURIComponent(applicationId)}`);
+}
+
+// Fetch the live process status and uptime of one mapped application.
+export async function getServerApplicationStatus(token: string, serverId: string, applicationId: string): Promise<ServerApplicationStatus> {
+  return requestApplicationApi<ServerApplicationStatus>(token, serverId, `/${encodeURIComponent(applicationId)}/status`);
+}
+
+// Start or stop one mapped application process.
+export async function controlServerApplication(token: string, serverId: string, applicationId: string, action: 'start' | 'stop') {
+  return requestApplicationApi<{ action: string; output: string }>(token, serverId, `/${encodeURIComponent(applicationId)}/status`, 'POST', { action });
+}
+
+// Fetch the latest stdout or stderr output for one application.
+export async function getServerApplicationLog(token: string, serverId: string, applicationId: string, kind: 'terminal' | 'error'): Promise<ServerApplicationLog> {
+  return requestApplicationApi<ServerApplicationLog>(token, serverId, `/${encodeURIComponent(applicationId)}/logs?kind=${kind}`);
+}
+
+// Clone the application's configured repository onto its server.
+export async function cloneServerApplicationRepository(token: string, serverId: string, applicationId: string) {
+  return requestApplicationApi<{ id?: string; status?: string; output?: string }>(token, serverId, `/${encodeURIComponent(applicationId)}/repository`, 'POST', {});
+}
+
+// Create and map an application on the selected server.
+export async function createServerApplication(token: string, serverId: string, application: { name: string; location: string; language: string; repository?: string }) {
+  return requestApplicationApi<ServerApplication>(token, serverId, '', 'POST', application);
+}
+
+// Send one authenticated request to the server application API.
+async function requestApplicationApi<T>(token: string, serverId: string, endpoint: string, method = 'GET', body?: Record<string, unknown>): Promise<T> {
+  if (!API_BASE_URL) throw new Error('Set EXPO_PUBLIC_API_BASE_URL to your Neup Cloud URL.');
+  const response = await fetch(`${API_BASE_URL}/bridge/api.v1/servers/${encodeURIComponent(serverId)}/applications${endpoint}`, {
+    method,
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'x-auth': token },
+    ...(body ? { body: JSON.stringify(body) } : {}),
+  });
+  const payload = await response.json() as ServerApplicationResponse<T>;
+  if (!response.ok || payload.result === undefined || payload.result === null) throw new Error(payload.error?.description || 'Unable to complete the application request.');
   return payload.result;
 }
 

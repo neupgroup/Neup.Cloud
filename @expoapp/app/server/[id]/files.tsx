@@ -10,9 +10,10 @@ import { getServerFiles, type ServerFile } from '@/services/servers';
 export default function ServerFilesScreen() {
   const router = useRouter();
   const session = useAuthSession();
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, path: initialPath } = useLocalSearchParams<{ id: string; path?: string }>();
   const serverId = Array.isArray(id) ? id[0] : id;
-  const [path, setPath] = useState('/');
+  const requestedPath = Array.isArray(initialPath) ? initialPath[0] : initialPath;
+  const [path, setPath] = useState(requestedPath || '/');
   const [files, setFiles] = useState<ServerFile[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -40,8 +41,8 @@ export default function ServerFilesScreen() {
 
   // Fetch the initial directory after authentication is ready.
   useEffect(() => {
-    if (session.token) void loadDirectory('/');
-  }, [session.token, loadDirectory]);
+    if (session.token) void loadDirectory(requestedPath || '/');
+  }, [session.token, serverId]);
 
   // Resolve an item's absolute path within the current directory.
   function itemPath(name: string) {

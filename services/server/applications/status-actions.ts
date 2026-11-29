@@ -1,13 +1,15 @@
 'use server';
 
 import { getApplication } from './_data';
-import { getSupervisorProcesses } from './processes';
 import { findBestSupervisorProcessForApplication } from './_utils';
 import { upsertApplicationServerStatus } from './server-map';
 import { executeQuickCommand } from '@/services/saved-commands/saved-commands-service';
 import { getServerByIdentifier } from '@/services/server/data';
 import { getCurrentAccountId } from '@/services/account-profile';
 import { getApplications } from './_data';
+import { getApplicationForServer } from './crud';
+import { getProcessDetails } from './process-management';
+import { getSupervisorProcesses } from './processes';
 
 export type ApplicationStatusSummary = {
   applicationId: string;
@@ -164,4 +166,39 @@ export async function checkApplicationStatus(applicationId: string, selectedServ
     metrics: { memory, cpu },
     lastChecked: now,
   };
+}
+
+// Load live process status for an application mapped to the requested server.
+export async function getMappedApplicationStatus(applicationId: string, serverId: string) {
+  const application = await getApplicationForServer(applicationId, serverId);
+  if (!application) throw new Error('Application is not mapped to this server.');
+  return checkApplicationStatus(applicationId, serverId);
+}
+
+// Start or stop the Supervisor process associated with a mapped application.
+export async function setMappedApplicationProcessState(applicationId: string, serverId: string, action: 'start' | 'stop') {
+  const application = await getApplicationForServer(applicationId, serverId);
+  if (!application) throw new Error('Application is not mapped to this server.');
+  const processes = await getSupervisorProcesses(serverId);
+  const process = findBestSupervisorProcessForApplication(applicationId, processes, application.information?.supervisorServiceName);
+  const processName = process?.name ?? application.information?.supervisorServiceName;
+  if (!processName || !/^[a-zA-Z0-9_.:-]+$/.test(processName)) throw new Error('No valid Supervisor process is configured for this application.');
+  const result = await executeQuickCommand(serverId, `sudo supervisorctl ${action} '${processName}'`);
+  if (result.error) throw new Error(result.error);
+  return { action, output: result.output ?? '' };
+}
+
+// Read the application's Supervisor stdout or stderr log from its configured log file.
+export async function getMappedApplicationLog(applicationId: string, serverId: string, kind: 'terminal' | 'error') {
+  const application = await getApplicationForServer(applicationId, serverId);
+  if (!application) throw new Error('Application is not mapped to this server.');
+  const serviceName = application.information?.supervisorServiceName;
+  if (!serviceName) throw new Error('No Supervisor process is configured for this application.');
+  const process = await getProcessDetails('supervisor', serviceName, serverId) as { pm2_env?: { pm_out_log_path?: string; pm_err_log_path?: string } } | null;
+  const logPath = kind === 'error' ? process?.pm2_env?.pm_err_log_path : process?.pm2_env?.pm_out_log_path;
+  if (!logPath || logPath === 'N/A') return { kind, output: 'No log file is configured for this application.' };
+  const escapedPath = logPath.replace(/'/g, "'\\''");
+  const result = await executeQuickCommand(serverId, `tail -n 200 -- '${escapedPath}' 2>&1`);
+  if (result.error) throw new Error(result.error);
+  return { kind, output: result.output ?? '' };
 }
