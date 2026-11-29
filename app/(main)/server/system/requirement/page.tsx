@@ -49,7 +49,7 @@ export default function RequirementsPage() {
 
     return (
         <div className="space-y-8 animate-in fade-in duration-500">
-            <LinkButton variant='text' size="sm" className="w-fit -ml-2 text-muted-foreground hover:text-foreground" href={withSelectedServer("/server/system")}>
+            <LinkButton type="ghost" variant="primary" size="sm" className="w-fit -ml-2 text-muted-foreground hover:text-foreground" href={withSelectedServer("/server/system")}>
 
                     <ArrowLeft className="mr-1 h-4 w-4" /> Back to System
             </LinkButton>

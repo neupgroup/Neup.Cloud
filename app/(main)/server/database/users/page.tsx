@@ -111,7 +111,7 @@ export default async function ServerDatabaseUsersPage({ searchParams }: Props) {
                     <p className="mt-2 text-muted-foreground max-w-sm mx-auto">
                         You need to select a server before you can manage database users.
                     </p>
-                    <LinkButton className="mt-6" variant="outlined" href="/servers">
+                    <LinkButton className="mt-6" type="outlined" variant="primary" href="/servers">
                         Go to Servers
                     </LinkButton>
                 </Card>

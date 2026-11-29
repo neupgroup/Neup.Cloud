@@ -289,7 +289,7 @@ export default function DomainsBulkPage() {
                       ) : null}
                       {!result && (
                         <Button
-                          variant="outlined"
+                          type="outlined" variant="primary"
                           size="sm"
                           disabled={isChecking}
                           onClick={(event) => {
@@ -340,11 +340,11 @@ export default function DomainsBulkPage() {
                     {result && (
                       <div>
                         <div className="flex items-center gap-2 flex-wrap">
-                          <LinkButton variant="outlined" href={`/domain/whois/${encodeURIComponent(result.domain)}`} onClick={(event) => event.stopPropagation()}>
+                          <LinkButton type="outlined" variant="primary" href={`/domain/whois/${encodeURIComponent(result.domain)}`} onClick={(event) => event.stopPropagation()}>
 
                               Detailed WHOIS
                           </LinkButton>
-                          <LinkButton variant={result.whoisExists ? 'outlined' : 'solid'} href={result.nameComUrl} target="_blank" rel="noopener noreferrer" onClick={(event) => event.stopPropagation()}>
+                          <LinkButton type={result.whoisExists ? "outlined" : "solid"} variant="primary" href={result.nameComUrl} target="_blank" rel="noopener noreferrer" onClick={(event) => event.stopPropagation()}>
 
                               Search via name.com
                               <ExternalLink className="ml-2 h-3 w-3" />

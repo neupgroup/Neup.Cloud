@@ -200,7 +200,7 @@ export default function ServerHomePage() {
                                 <p className="text-sm text-muted-foreground">Recent commands and server events.</p>
                             </div>
                             {dashboardLoading || logsLoading ? <CommandLogListSkeleton rows={5} /> : <CommandLogList logs={activityLogs} />}
-                            <LinkButton variant="outlined" href={`/server/commands/history?selectedServer=${encodeURIComponent(selectedServerId)}`}>
+                            <LinkButton type="outlined" variant="primary" href={`/server/commands/history?selectedServer=${encodeURIComponent(selectedServerId)}`}>
                                 See all activities
                             </LinkButton>
                         </div>

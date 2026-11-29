@@ -114,7 +114,7 @@ export default function PipelinePage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <LinkButton href="/home" variant="outlined" className="rounded-full border-slate-200 bg-white/90">
+            <LinkButton href="/home" type="outlined" variant="primary" className="rounded-full border-slate-200 bg-white/90">
               Dashboard
             </LinkButton>
             <LinkButton href="/pipeline/editor" className="rounded-full px-5">
@@ -145,7 +145,7 @@ export default function PipelinePage() {
                   Launch canvas
                   <Play className="h-4 w-4" />
                 </LinkButton>
-                <LinkButton href="/home" size="lg" variant="outlined" className="rounded-full border-slate-200 bg-white">
+                <LinkButton href="/home" size="lg" type="outlined" variant="primary" className="rounded-full border-slate-200 bg-white">
                   Return home
                 </LinkButton>
               </div>
@@ -253,7 +253,7 @@ export default function PipelinePage() {
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <LinkButton href="/pipeline/editor" variant="outlined" className="w-full rounded-full border-slate-200 bg-white">
+                  <LinkButton href="/pipeline/editor" type="outlined" variant="primary" className="w-full rounded-full border-slate-200 bg-white">
                     Use inside editor
                   </LinkButton>
                 </CardContent>
@@ -288,7 +288,7 @@ export default function PipelinePage() {
                     </div>
                   </CardHeader>
                   <CardContent>
-                    <LinkButton href={connection.href} variant="outlined" className="w-full rounded-full border-slate-200 bg-white">
+                    <LinkButton href={connection.href} type="outlined" variant="primary" className="w-full rounded-full border-slate-200 bg-white">
                       Open setup page
                     </LinkButton>
                   </CardContent>

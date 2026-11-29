@@ -118,7 +118,7 @@ export default async function PipelineInstancePage({
                     </div>
 
                     <div className="flex items-center gap-2 border-t border-border/60 pt-4 lg:w-auto lg:flex-none lg:border-l lg:border-t-0 lg:pl-5 lg:pt-0">
-                      <LinkButton variant="outlined" size="sm" href={`/pipeline/instance/${encodeURIComponent(pipeline.id)}/logs`} target="_blank" rel="noreferrer">
+                      <LinkButton type="outlined" variant="primary" size="sm" href={`/pipeline/instance/${encodeURIComponent(pipeline.id)}/logs`} target="_blank" rel="noreferrer">
 
                           <ScrollText className="mr-2 h-4 w-4" />
                           Logs
@@ -138,7 +138,7 @@ export default async function PipelineInstancePage({
           {totalPages > 1 ? (
             <div className="flex items-center justify-between pt-2">
               <LinkButton
-                variant="outlined"
+                type="outlined" variant="primary"
                 href={currentPage <= 1 ? '/pipeline/instance' : `/pipeline/instance?page=${currentPage - 1}`}
                 aria-disabled={currentPage <= 1}
                 tabIndex={currentPage <= 1 ? -1 : undefined}
@@ -155,7 +155,7 @@ export default async function PipelineInstancePage({
               </div>
 
               <LinkButton
-                variant="outlined"
+                type="outlined" variant="primary"
                 href={currentPage >= totalPages ? `/pipeline/instance?page=${totalPages}` : `/pipeline/instance?page=${currentPage + 1}`}
                 aria-disabled={currentPage >= totalPages}
                 tabIndex={currentPage >= totalPages ? -1 : undefined}

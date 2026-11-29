@@ -479,13 +479,13 @@ export default function StatusClient({ serverId, serverName }: { serverId?: stri
                 <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 w-full">
                     {/* Date Navigator */}
                     <div className="flex items-center gap-1 bg-card p-1 rounded-md border shadow-sm w-full sm:w-auto justify-between sm:justify-start">
-                        <Button variant="plain" size="icon" onClick={handlePreviousTime} className="h-8 w-8">
+                        <Button type="ghost" variant="primary" size="icon" onClick={handlePreviousTime} className="h-8 w-8">
                             <ChevronLeft className="h-4 w-4" />
                         </Button>
                         <div className="px-2 text-xs sm:text-sm font-medium text-center truncate">
                             {format(startTime, "MMM d, h:mm a")} - {format(new Date(endTime), "MMM d, h:mm a")}
                         </div>
-                        <Button variant="plain" size="icon" onClick={handleNextTime} disabled={isCurrentTime} className="h-8 w-8">
+                        <Button type="ghost" variant="primary" size="icon" onClick={handleNextTime} disabled={isCurrentTime} className="h-8 w-8">
                             <ChevronRight className="h-4 w-4" />
                         </Button>
                     </div>
@@ -1072,7 +1072,7 @@ export default function StatusClient({ serverId, serverName }: { serverId?: stri
                                             </div>
                                         )}
                                         <div className="p-4 border-t border-border">
-                                            <LinkButton variant="outlined" className="w-full" href={withSelectedServerQuery('/server/processes', serverId)}>
+                                            <LinkButton type="outlined" variant="primary" className="w-full" href={withSelectedServerQuery('/server/processes', serverId)}>
                                                 View more
                                             </LinkButton>
                                         </div>
@@ -1149,7 +1149,7 @@ export default function StatusClient({ serverId, serverName }: { serverId?: stri
                                             </div>
                                         )}
                                         <div className="p-4 border-t border-border">
-                                            <LinkButton variant="outlined" size="sm" className="w-auto" href={withSelectedServerQuery('/server/processes', serverId)}>
+                                            <LinkButton type="outlined" variant="primary" size="sm" className="w-auto" href={withSelectedServerQuery('/server/processes', serverId)}>
                                                 View more
                                             </LinkButton>
                                         </div>

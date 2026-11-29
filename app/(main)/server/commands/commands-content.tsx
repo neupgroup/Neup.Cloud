@@ -558,7 +558,7 @@ export function CommandsContent({ mode = 'dashboard' }: { mode?: CommandsPageMod
                   </>
                 )}
               </Button>
-              <Button variant="outlined" onClick={handleOpenContinuityTerminal}>
+              <Button type="outlined" variant="primary" onClick={handleOpenContinuityTerminal}>
                 <SquareTerminal className="mr-2 h-4 w-4" />
                 Run in Continuous Mode
               </Button>
@@ -670,7 +670,7 @@ export function CommandsContent({ mode = 'dashboard' }: { mode?: CommandsPageMod
                             </h3>
                             <Button
                               size="icon"
-                              variant="plain"
+                              type="ghost" variant="primary"
                               className="h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-background/80"
                               onClick={(e) => openRunDialog(e, sourceCommand || savedCommands[0])}
                               disabled={isRunning}
@@ -696,12 +696,12 @@ export function CommandsContent({ mode = 'dashboard' }: { mode?: CommandsPageMod
                 {!showDashboard && (
                   <div className="flex justify-start gap-2 p-4 pt-2">
                     {currentCommandPage > 1 && (
-                      <Button variant="outlined" onClick={() => updateUrlParams({ page: currentCommandPage - 1 }, 'push')}>
+                      <Button type="outlined" variant="primary" onClick={() => updateUrlParams({ page: currentCommandPage - 1 }, 'push')}>
                         Previous
                       </Button>
                     )}
                     {commandTotalPages > currentCommandPage && (
-                      <Button variant="outlined" onClick={() => updateUrlParams({ page: currentCommandPage + 1 }, 'push')}>
+                      <Button type="outlined" variant="primary" onClick={() => updateUrlParams({ page: currentCommandPage + 1 }, 'push')}>
                         Next
                       </Button>
                     )}
@@ -711,7 +711,7 @@ export function CommandsContent({ mode = 'dashboard' }: { mode?: CommandsPageMod
 
               {showDashboard && savedCommands.length >= 5 && (
                 <div className="flex justify-start">
-                    <LinkButton variant="outlined" href={withSelectedServerQuery(savedCommandsHref, effectiveSelectedServer)}>
+                    <LinkButton type="outlined" variant="primary" href={withSelectedServerQuery(savedCommandsHref, effectiveSelectedServer)}>
                       View more
                     </LinkButton>
                   </div>
@@ -760,19 +760,19 @@ export function CommandsContent({ mode = 'dashboard' }: { mode?: CommandsPageMod
 
               {showDashboard ? (
                 <div className="flex justify-start p-0">
-                  <LinkButton variant="outlined" href={withSelectedServerQuery(historyHref, effectiveSelectedServer)}>
+                  <LinkButton type="outlined" variant="primary" href={withSelectedServerQuery(historyHref, effectiveSelectedServer)}>
                     View more
                   </LinkButton>
                 </div>
               ) : (
                 <div className="flex justify-start gap-2">
                   {currentHistoryPage > 1 && (
-                    <Button variant="outlined" onClick={() => updateUrlParams({ page: currentHistoryPage - 1 }, 'push')}>
+                    <Button type="outlined" variant="primary" onClick={() => updateUrlParams({ page: currentHistoryPage - 1 }, 'push')}>
                       Previous
                     </Button>
                   )}
                   {historyTotalPages > currentHistoryPage && (
-                    <Button variant="outlined" onClick={() => updateUrlParams({ page: currentHistoryPage + 1 }, 'push')}>
+                    <Button type="outlined" variant="primary" onClick={() => updateUrlParams({ page: currentHistoryPage + 1 }, 'push')}>
                       Next
                     </Button>
                   )}
@@ -841,7 +841,7 @@ export function CommandsContent({ mode = 'dashboard' }: { mode?: CommandsPageMod
           </div>
           <DialogFooter>
             <DialogClose asChild>
-              <Button htmlType="button" variant="tinted">
+              <Button htmlType="button" type="tinted" variant="primary">
                 Cancel
               </Button>
             </DialogClose>

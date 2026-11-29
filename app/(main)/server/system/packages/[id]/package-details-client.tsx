@@ -218,10 +218,10 @@ export function PackageDetailsClient({ serverId, serverName, packageName }: { se
                                     </div>
                                     <div>
                                         {ver.version === currentVersion ? (
-                                            <Button variant="plain" disabled size="sm" className="w-full sm:w-auto">Installed</Button>
+                                            <Button type="ghost" variant="primary" disabled size="sm" className="w-full sm:w-auto">Installed</Button>
                                         ) : (
                                             <Button
-                                                variant="outlined"
+                                                type="outlined" variant="primary"
                                                 size="sm"
                                                 disabled={isActionLoading}
                                                 onClick={() => handleInstall(ver.version)}
@@ -244,7 +244,7 @@ export function PackageDetailsClient({ serverId, serverName, packageName }: { se
                 {isInstalled ? (
                     <>
                         <Button
-                            variant="outlined"
+                            type="outlined" variant="primary"
                             onClick={handleReinstall}
                             disabled={isActionLoading}
                             className="w-full sm:w-auto"
@@ -253,7 +253,7 @@ export function PackageDetailsClient({ serverId, serverName, packageName }: { se
                             Reinstall Package
                         </Button>
                         <Button
-                            variant="solid"
+                            type="solid" variant="primary"
                             onClick={handleUninstall}
                             disabled={isActionLoading}
                             className="w-full sm:w-auto"

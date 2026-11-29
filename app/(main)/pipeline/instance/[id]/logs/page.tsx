@@ -85,7 +85,7 @@ export default async function PipelineInstanceLogsPage({
             await clearPipelineLogsAction({ pipelineId: pipeline.id });
           }}
         >
-          <Button variant="outlined" htmlType="submit">
+          <Button type="outlined" variant="primary" htmlType="submit">
             Clear logs
           </Button>
         </form>

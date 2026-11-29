@@ -87,10 +87,10 @@ export default function ServersPage() {
         <CardContent className="space-y-4 p-6">
           <h2 className="text-xl font-semibold">Quick Actions</h2>
           <div className="flex flex-col gap-4">
-            <Button variant="outlined" onClick={() => router.push('/servers/add')}>
+            <Button type="outlined" variant="primary" onClick={() => router.push('/servers/add')}>
               Add New Server
             </Button>
-            <Button variant="outlined" onClick={() => router.push('/servers/purchase')}>
+            <Button type="outlined" variant="primary" onClick={() => router.push('/servers/purchase')}>
               Purchase Managed Server
             </Button>
           </div>
@@ -109,7 +109,7 @@ export default function ServersPage() {
               {servers.map((server) => (
                 <Button
                   key={server.id}
-                  variant="plain"
+                  type="ghost" variant="primary"
                   className={`flex items-center justify-between ${selectedServerId === server.id ? 'border border-primary' : 'border border-transparent'}`}
                   disabled={Boolean(switchingId)}
                   onClick={() => handleSwitch(server.id)}

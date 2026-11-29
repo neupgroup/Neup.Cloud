@@ -194,7 +194,7 @@ export default function WhoisDomainDetailsPage() {
             )}
 
             <div className="flex items-center gap-2 flex-wrap">
-              <LinkButton variant={data?.whoisExists ? 'outlined' : 'tinted'} href={data?.nameComUrl || `https://www.name.com/domain/search/${encodeURIComponent(domain)}`} target="_blank" rel="noopener noreferrer">
+              <LinkButton type={data?.whoisExists ? "outlined" : "tinted"} variant="primary" href={data?.nameComUrl || `https://www.name.com/domain/search/${encodeURIComponent(domain)}`} target="_blank" rel="noopener noreferrer">
 
                   Search via name.com
                   <ExternalLink className="ml-2 h-3 w-3" />

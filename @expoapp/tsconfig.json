@@ -4,10 +4,20 @@
     "strict": true,
     "ignoreDeprecations": "6.0",
     "paths": {
-      "@/*": ["./*"],
-      "@neup/*": ["./@neup/*"],
-      "@base/*": ["./@base/*"]
+      "@/*": [
+        "./*"
+      ],
+      "@neup/*": [
+        "./@neup/*"
+      ],
+      "@base/*": [
+        "./@base/*"
+      ]
     }
   },
-  "include": ["app/**/*.ts", "app/**/*.tsx", "services/**/*.ts", "expo-env.d.ts"]
+  "include": [
+    "app/**/*.ts",
+    "app/**/*.tsx",
+    "services/**/*.ts"
+  ]
 }

@@ -75,7 +75,7 @@ export default function CertificatesPage() {
                             Create Certificate
                         </Link>
                     </Button>
-                    <Button variant="outline" onClick={fetchCertificates} disabled={loading}>
+                    <Button type="outlined" variant="primary" onClick={fetchCertificates} disabled={loading}>
                         <RefreshCw className={`h-4 w-4 mr-2 ${loading ? 'animate-spin' : ''}`} />
                         Refresh
                     </Button>

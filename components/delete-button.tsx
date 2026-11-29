@@ -49,7 +49,7 @@ export function DeleteButton({
             trigger={
                 <Button
                     size={iconOnly ? "icon" : undefined}
-                    variant={iconOnly ? "plain" : "solid"}
+                    type={iconOnly ? "ghost" : "solid"} variant="primary"
                     className={className}
                 >
                     <Trash className="h-4 w-4" />

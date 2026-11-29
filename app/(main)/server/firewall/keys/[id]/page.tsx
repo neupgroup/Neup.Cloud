@@ -28,7 +28,7 @@ export default async function ViewKeyPage({
         return (
             <div className="flex flex-col items-center justify-center p-8 text-center space-y-4">
                 <p className="text-muted-foreground">No server selected.</p>
-                <LinkButton variant="outlined" href="/servers">
+                <LinkButton type="outlined" variant="primary" href="/servers">
                     Select a Server
                 </LinkButton>
             </div>
@@ -42,7 +42,7 @@ export default async function ViewKeyPage({
             <div className="p-8 text-center text-destructive space-y-2">
                 <h3 className="font-semibold">Error Loading Keys</h3>
                 <p className="text-sm">{error || "Unknown error occurred."}</p>
-                <LinkButton variant="outlined" className="mt-4" href={withSelectedServerQuery('/server/firewall/keys', serverId)}>
+                <LinkButton type="outlined" variant="primary" className="mt-4" href={withSelectedServerQuery('/server/firewall/keys', serverId)}>
                     Back to Keys
                 </LinkButton>
             </div>
@@ -59,7 +59,7 @@ export default async function ViewKeyPage({
         <div className="space-y-6 pb-20">
             {/* Responsive Header */}
             <div className="flex flex-col gap-4">
-                <LinkButton variant='text' size="sm" className="w-fit -ml-2 text-muted-foreground hover:text-foreground" href={withSelectedServerQuery('/server/firewall/keys', serverId)}>
+                <LinkButton type="ghost" variant="primary" size="sm" className="w-fit -ml-2 text-muted-foreground hover:text-foreground" href={withSelectedServerQuery('/server/firewall/keys', serverId)}>
 
                         <ChevronLeft className="mr-1 h-4 w-4" /> Back to Firewall Keys
                 </LinkButton>
@@ -71,7 +71,7 @@ export default async function ViewKeyPage({
                         </h1>
                         <p className="text-muted-foreground">View details of this authorized key.</p>
                     </div>
-                    <Button variant="solid" size="sm" className="w-full sm:w-auto shrink-0">
+                    <Button type="solid" variant="primary" size="sm" className="w-full sm:w-auto shrink-0">
                         <Trash2 className="mr-2 h-4 w-4" />
                         Delete Key
                     </Button>

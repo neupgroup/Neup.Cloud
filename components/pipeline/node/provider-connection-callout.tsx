@@ -66,7 +66,7 @@ export function PipelineProviderConnectionCallout({
           </div>
         </div>
 
-        <LinkButton variant="outlined" className="rounded-2xl border-slate-200 bg-white" href={href}>
+        <LinkButton type="outlined" variant="primary" className="rounded-2xl border-slate-200 bg-white" href={href}>
 
             Open setup
             <ExternalLink className="ml-2 h-4 w-4" />

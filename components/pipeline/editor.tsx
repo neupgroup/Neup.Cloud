@@ -1491,18 +1491,18 @@ function PipelineEditorCanvas({
 
             <div className="flex flex-wrap items-center gap-2">
               {currentPipelineId ? (
-                <LinkButton variant="outlined" className="rounded-full border-slate-200 bg-white" href={`/pipeline/instance/${currentPipelineId}/logs`} target="_blank" rel="noreferrer">
+                <LinkButton type="outlined" variant="primary" className="rounded-full border-slate-200 bg-white" href={`/pipeline/instance/${currentPipelineId}/logs`} target="_blank" rel="noreferrer">
 
                     <TerminalSquare className="mr-2 h-4 w-4" />
                     Logs
                 </LinkButton>
               ) : (
-                <Button variant="outlined" className="rounded-full border-slate-200 bg-white" disabled>
+                <Button type="outlined" variant="primary" className="rounded-full border-slate-200 bg-white" disabled>
                   <TerminalSquare className="mr-2 h-4 w-4" />
                   Logs
                 </Button>
               )}
-              <Button variant="outlined" className="rounded-full border-slate-200 bg-white" onClick={handleSave}>
+              <Button type="outlined" variant="primary" className="rounded-full border-slate-200 bg-white" onClick={handleSave}>
                 <Save className="mr-2 h-4 w-4" />
                 {saveState === 'saving' ? 'Saving...' : saveState === 'saved' ? 'Saved' : 'Save'}
               </Button>

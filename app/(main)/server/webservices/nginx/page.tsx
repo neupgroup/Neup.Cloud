@@ -212,7 +212,7 @@ export default function NginxConfigurationsPage() {
                 <Card className="min-w-0 w-full rounded-lg border bg-card text-card-foreground shadow-sm overflow-hidden">
                     <LinkButton
                         href={withSelectedServerQuery('/server/webservices/nginx/new', selectedServerId)}
-                        variant='text'
+                        type="ghost" variant="primary"
                         alignment="left"
                         className={cn(rowClassName, 'border-b border-border text-primary')}
                     >
@@ -227,7 +227,7 @@ export default function NginxConfigurationsPage() {
 
                     <Button
                         htmlType="button"
-                        variant="plain"
+                        type="ghost" variant="primary"
                         alignment="left"
                         onClick={handleTest}
                         disabled={testing || restarting}
@@ -245,7 +245,7 @@ export default function NginxConfigurationsPage() {
 
                     <Button
                         htmlType="button"
-                        variant="plain"
+                        type="ghost" variant="primary"
                         alignment="left"
                         onClick={handleRestart}
                         disabled={restarting || testing}
@@ -272,7 +272,7 @@ export default function NginxConfigurationsPage() {
                 <Card className="min-w-0 w-full rounded-lg border bg-card text-card-foreground shadow-sm overflow-hidden">
                     <LinkButton
                         href={withSelectedServerQuery('/server/webservices/nginx/default', selectedServerId)}
-                        variant='text'
+                        type="ghost" variant="primary"
                         alignment="left"
                         className={cn(rowClassName, 'text-orange-600 dark:text-orange-500', configurations.length > 0 && 'border-b border-border')}
                     >
@@ -289,7 +289,7 @@ export default function NginxConfigurationsPage() {
                         <LinkButton
                             key={config.id}
                             href={withSelectedServerQuery(`/server/webservices/nginx/${config.id}`, selectedServerId)}
-                            variant='text'
+                            type="ghost" variant="primary"
                             alignment="left"
                             className={cn(rowClassName, index < configurations.length - 1 && 'border-b border-border')}
                         >

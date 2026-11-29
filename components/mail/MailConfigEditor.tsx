@@ -246,7 +246,7 @@ export default function MailConfigEditor({
                       <div className="pl-6">
                         <Button
                           htmlType="button"
-                          variant="outlined"
+                          type="outlined" variant="primary"
                           size="sm"
                           onClick={() => handleCheckRecord(check.key)}
                           disabled={checkingRecordKeys.includes(check.key)}
@@ -286,7 +286,7 @@ export default function MailConfigEditor({
 
                           <Button
                             htmlType="button"
-                            variant="outlined"
+                            type="outlined" variant="primary"
                             size="sm"
                             onClick={() => {
                               setGeneratedGuideKeys((keys) => (
@@ -333,7 +333,7 @@ export default function MailConfigEditor({
                   <div>
                     <Button
                       htmlType="button"
-                      variant="outlined"
+                      type="outlined" variant="primary"
                       onClick={() => setMailDnsRefreshKey((key) => key + 1)}
                       className="inline-flex items-center gap-2"
                     >

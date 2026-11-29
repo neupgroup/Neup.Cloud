@@ -138,7 +138,7 @@ export function UpdateDetailsClient({ serverId, serverName, id }: { serverId: st
                             </CardDescription>
                         </div>
                         {details?.homepage && (
-                            <LinkButton variant='text' href={details.homepage} target="_blank" rel="noopener noreferrer">
+                            <LinkButton type="ghost" variant="primary" href={details.homepage} target="_blank" rel="noopener noreferrer">
                                 Visit Homepage
                             </LinkButton>
                         )}
@@ -166,7 +166,7 @@ export function UpdateDetailsClient({ serverId, serverName, id }: { serverId: st
                             Update Package
                         </Button>
                     ) : (
-                        <Button onClick={handleUpdate} variant="outlined" disabled={isUpdating} title="Reinstall or ensure latest version">
+                        <Button onClick={handleUpdate} type="outlined" variant="primary" disabled={isUpdating} title="Reinstall or ensure latest version">
                             {isUpdating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Play className="mr-2 h-4 w-4" />}
                             Reinstall / Update
                         </Button>

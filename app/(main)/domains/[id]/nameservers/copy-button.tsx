@@ -23,7 +23,7 @@ export function CopyButton({ textToCopy }: CopyButtonProps) {
 
     return (
         <Button
-            variant="plain"
+            type="ghost" variant="primary"
             size="sm"
             onClick={handleCopy}
             className="h-8 w-8 p-0"

@@ -135,7 +135,7 @@ export default function CertificateDetailsPage() {
                     <AlertCircle className="mx-auto h-12 w-12 text-destructive mb-4 opacity-50" />
                     <h2 className="text-xl font-bold text-destructive mb-2">Error Loading Certificate</h2>
                     <p className="text-muted-foreground">{error || 'Certificate not found.'}</p>
-                    <Button variant="outline" className="mt-6" onClick={() => window.history.back()}>Go Back</Button>
+                    <Button type="outlined" variant="primary" className="mt-6" onClick={() => window.history.back()}>Go Back</Button>
                 </Card>
             </div>
         );
@@ -156,11 +156,11 @@ export default function CertificateDetailsPage() {
                         <StatusIcon className="h-4 w-4" />
                         {status.label}
                     </div>
-                    <Button variant="outline" size="sm" onClick={handleReissue} disabled={reissuing}>
+                    <Button type="outlined" variant="primary" size="sm" onClick={handleReissue} disabled={reissuing}>
                         <RefreshCw className="h-4 w-4 mr-2" />
                         {reissuing ? 'Reissuing...' : 'Reissue'}
                     </Button>
-                    <Button variant="destructive" size="sm" onClick={handleDelete} disabled={deleting}>
+                    <Button type="solid" variant="danger" size="sm" onClick={handleDelete} disabled={deleting}>
                         <Trash2 className="h-4 w-4 mr-2" />
                         {deleting ? 'Deleting...' : 'Delete'}
                     </Button>
@@ -180,7 +180,7 @@ export default function CertificateDetailsPage() {
                             <p className="text-xs font-semibold text-muted-foreground uppercase">Common Name (CN)</p>
                             <div className="flex items-center gap-2">
                                 <p className="text-sm font-mono bg-muted/50 px-2 py-1 rounded">{cert.commonName}</p>
-                                <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => copyToClipboard(cert.commonName)}>
+                                <Button type="ghost" variant="primary" size="icon" className="h-6 w-6" onClick={() => copyToClipboard(cert.commonName)}>
                                     <Copy className="h-3 w-3" />
                                 </Button>
                             </div>

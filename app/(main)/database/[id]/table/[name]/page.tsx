@@ -116,7 +116,7 @@ export default async function DatabaseTableDataPage({ params, searchParams }: Pr
         title={tableName}
         description={`${connection.connectionType === 'firestore' ? 'Viewing documents from' : 'Viewing data from'} ${connection.title}`}
       >
-        <LinkButton variant="outlined" href={`/database/${id}/table/${encodeURIComponent(tableName)}/properties`}>
+        <LinkButton type="outlined" variant="primary" href={`/database/${id}/table/${encodeURIComponent(tableName)}/properties`}>
 
             Properties
         </LinkButton>
@@ -125,7 +125,7 @@ export default async function DatabaseTableDataPage({ params, searchParams }: Pr
       <div className="flex items-center gap-2">
         <span className="text-sm text-muted-foreground">Rows per page:</span>
         {[10, 25, 50].map((option) => (
-          <LinkButton key={option} variant={option === perPage ? 'tinted' : 'outlined'} size="sm" href={`/database/${id}/table/${encodeURIComponent(tableName)}?page=1&perPage=${option}`}>
+          <LinkButton key={option} type={option === perPage ? "tinted" : "outlined"} variant="primary" size="sm" href={`/database/${id}/table/${encodeURIComponent(tableName)}?page=1&perPage=${option}`}>
             {option}
           </LinkButton>
         ))}
@@ -147,11 +147,11 @@ export default async function DatabaseTableDataPage({ params, searchParams }: Pr
 
       <div className="flex items-center justify-between">
         {currentPage > 1 ? (
-          <LinkButton variant="outlined" size="sm" href={prevHref}>
+          <LinkButton type="outlined" variant="primary" size="sm" href={prevHref}>
             <ChevronLeft className="h-4 w-4 mr-1" /> Previous
           </LinkButton>
         ) : (
-          <span className={buttonVariants({ variant: 'outlined', size: 'sm', className: 'pointer-events-none opacity-50' })} aria-disabled="true">
+          <span className={buttonVariants({ type: 'outlined', variant: 'primary', size: 'sm', className: 'pointer-events-none opacity-50' })} aria-disabled="true">
             <ChevronLeft className="h-4 w-4 mr-1" /> Previous
           </span>
         )}
@@ -161,11 +161,11 @@ export default async function DatabaseTableDataPage({ params, searchParams }: Pr
         </div>
 
         {hasNextPage ? (
-          <LinkButton variant="outlined" size="sm" href={nextHref}>
+          <LinkButton type="outlined" variant="primary" size="sm" href={nextHref}>
             Next <ChevronRight className="h-4 w-4 ml-1" />
           </LinkButton>
         ) : (
-          <span className={buttonVariants({ variant: 'outlined', size: 'sm', className: 'pointer-events-none opacity-50' })} aria-disabled="true">
+          <span className={buttonVariants({ type: 'outlined', variant: 'primary', size: 'sm', className: 'pointer-events-none opacity-50' })} aria-disabled="true">
             Next <ChevronRight className="h-4 w-4 ml-1" />
           </span>
         )}

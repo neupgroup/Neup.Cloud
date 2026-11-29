@@ -14,7 +14,7 @@ export function ProjectKeyRotationForm({ projectId }: { projectId: string }) {
     <>
       <Button
         htmlType="button"
-        variant="plain"
+        type="ghost" variant="primary"
         size="icon"
         aria-label="Rotate ingest key"
         className="absolute right-1 top-1/2 h-8 w-8 -translate-y-1/2"
@@ -32,11 +32,11 @@ export function ProjectKeyRotationForm({ projectId }: { projectId: string }) {
               </p>
             </div>
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-              <Button htmlType="button" variant="outlined" disabled={isPending} onClick={() => setIsOpen(false)}>Cancel</Button>
+              <Button htmlType="button" type="outlined" variant="primary" disabled={isPending} onClick={() => setIsOpen(false)}>Cancel</Button>
               <Button
                 htmlType="button"
-                variant="solid"
-                convey="danger"
+                type="solid" variant="danger"
+
                 className="!bg-danger !text-danger-foreground hover:!bg-danger-hover active:!bg-danger-press"
                 disabled={isPending}
                 onClick={() => startTransition(async () => {

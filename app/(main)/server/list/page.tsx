@@ -182,7 +182,7 @@ function ServerListContent() {
               <ArrowRight className="h-4 w-4" />
             </Button>
             <Button
-              variant="tinted"
+              type="tinted" variant="primary"
               className="w-full justify-between"
               onClick={() => router.push("/server/list/purchase")}
             >
@@ -279,7 +279,7 @@ function ServerListContent() {
                   <div className="flex items-center gap-2">
                     {!isServerExpired ? (
                       <Button
-                        variant={isSelected ? "secondary" : "default"}
+                        variant={isSelected ? "secondary" : "primary"} type="solid"
                         disabled={!!switchingId || isSelected}
                         onClick={() => handleSwitch(server)}
                       >
@@ -302,7 +302,7 @@ function ServerListContent() {
                       </Button>
                     ) : null}
                     <Button
-                      variant="outlined"
+                      type="outlined" variant="primary"
                       size="icon"
                       onClick={() => router.push(`/server/list/${server.id}`)}
                       aria-label={`Edit ${server.name}`}

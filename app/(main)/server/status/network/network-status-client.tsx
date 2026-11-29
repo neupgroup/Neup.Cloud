@@ -241,7 +241,7 @@ export default function NetworkStatusClient({
         </div>}
         {showRefresh && <Button
           htmlType="button"
-          variant="outlined"
+          type="outlined" variant="primary"
           onClick={() => fetchConnections({ quiet: true })}
           disabled={isLoading || isRefreshing}
           className="sm:w-auto"

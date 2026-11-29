@@ -95,7 +95,7 @@ function DomainListResult({ results, isLoading, query }: { results: DomainStatus
                                         Add to Cart
                                     </Button>
                                 ) : (
-                                    <LinkButton size="sm" variant="outlined" className="ml-2 h-8" href={`https://www.whois.com/whois/${domain.name}`} target="_blank" rel="noopener noreferrer">
+                                    <LinkButton size="sm" type="outlined" variant="primary" className="ml-2 h-8" href={`https://www.whois.com/whois/${domain.name}`} target="_blank" rel="noopener noreferrer">
 
                                             WHOIS
                                             <ExternalLink className="ml-2 h-3 w-3" />

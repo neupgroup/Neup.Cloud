@@ -97,7 +97,7 @@ export function RunningInSection({ applicationId, maps, runningSection }: Runnin
                   </Badge>
                 ) : (
                   <Button
-                    variant="outlined"
+                    type="outlined" variant="primary"
                     size="sm"
                     onClick={() => handleSetPrimary(server.serverId)}
                     disabled={isPending}

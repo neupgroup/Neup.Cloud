@@ -2,6 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { useId } from 'react';
+import { Button } from '@neup/components/ui/button';
 
 // Displays a three-line log preview and reveals the full payload on request.
 export function LoggerLogEntry({ data, title, loggedOn }: { data: unknown; title: string; loggedOn: string }) {
@@ -13,8 +14,10 @@ export function LoggerLogEntry({ data, title, loggedOn }: { data: unknown; title
 
   return (
     <article className="grid w-full min-w-0 max-w-full gap-2">
-      <button
-        type="button"
+      <Button
+        type="ghost"
+        variant="tertiary"
+        htmlType="button"
         className="flex min-w-0 w-full items-center gap-2 text-left text-sm"
         aria-expanded={isExpanded}
         aria-controls={previewId}
@@ -26,7 +29,7 @@ export function LoggerLogEntry({ data, title, loggedOn }: { data: unknown; title
         <span aria-hidden="true" className="shrink-0 text-muted-foreground">
           <span className={`inline-block text-xl leading-none transition-transform duration-200 ${isExpanded ? 'rotate-90' : ''}`}>›</span>
         </span>
-      </button>
+      </Button>
       <div
         id={previewId}
         className="overflow-hidden rounded bg-muted/30 p-3 transition-[height] duration-300 ease-in-out"

@@ -48,7 +48,7 @@ export function RepoControls({ applicationId }: RepoControlsProps) {
   return (
     <div className="flex flex-wrap gap-2 pt-2">
       <Button
-        variant="outlined"
+        type="outlined" variant="primary"
         size="sm"
         onClick={() => handleAction('clone')}
         disabled={!!loading}
@@ -57,7 +57,7 @@ export function RepoControls({ applicationId }: RepoControlsProps) {
         {loading === 'clone' ? 'Cloning...' : 'Clone Repository'}
       </Button>
       <Button
-        variant="outlined"
+        type="outlined" variant="primary"
         size="sm"
         onClick={() => handleAction('pull')}
         disabled={!!loading}
@@ -70,8 +70,8 @@ export function RepoControls({ applicationId }: RepoControlsProps) {
             : 'Pull'}
       </Button>
       <Button
-        variant="outlined"
-        convey="warning"
+        type="outlined" variant="warning"
+
         size="sm"
         onClick={() => handleAction('reset-main')}
         disabled={!!loading}
@@ -80,8 +80,8 @@ export function RepoControls({ applicationId }: RepoControlsProps) {
         {loading === 'reset-main' ? 'Resetting...' : 'Reset to Main'}
       </Button>
       <Button
-        variant="solid"
-        convey="danger"
+        type="solid" variant="danger"
+
         size="sm"
         onClick={() => handleAction('pull-force')}
         disabled={!!loading}

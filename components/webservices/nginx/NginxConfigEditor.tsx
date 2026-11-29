@@ -1410,7 +1410,7 @@ export default function NginxConfigEditor({ configId }: NginxConfigEditorProps) 
                                 <Plus className="h-10 w-10 text-muted-foreground mb-4 opacity-50" />
                                 <h4 className="text-base font-semibold mb-2">No Blocks Added</h4>
                                 <p className="text-sm text-muted-foreground mb-6">Start by adding your first {domainMode === 'domain' ? 'subdomain' : 'server'} block.</p>
-                                <Button onClick={() => addDomainBlock()} variant="tinted">
+                                <Button onClick={() => addDomainBlock()} type="tinted" variant="primary">
                                     <Plus className="h-4 w-4 mr-2" /> Create First Block
                                 </Button>
                             </div>
@@ -1454,7 +1454,7 @@ export default function NginxConfigEditor({ configId }: NginxConfigEditorProps) 
 
                                     <div className="flex items-center gap-2">
                                         <Button
-                                            variant="plain"
+                                            type="ghost" variant="primary"
                                             size="sm"
                                             className="h-8 w-8 rounded-full hover:bg-red-500/10 hover:text-red-500"
                                             onClick={() => removeDomainBlock(block.id)}
@@ -1464,7 +1464,7 @@ export default function NginxConfigEditor({ configId }: NginxConfigEditorProps) 
                                             <Trash2 className="h-3.5 w-3.5" />
                                         </Button>
                                         <Button
-                                            variant="outlined"
+                                            type="outlined" variant="primary"
                                             size="sm"
                                             className="h-8 rounded-full bg-background/50 hover:bg-background"
                                             onClick={() => setExpandedBlockId(expandedBlockId === block.id ? null : block.id)}
@@ -1566,7 +1566,7 @@ export default function NginxConfigEditor({ configId }: NginxConfigEditorProps) 
                                                             </div>
                                                             <Link href={withSelectedServerQuery(block.sslCertificateFile === expectedCertificateFileName ? "/server/webservices/certificates" : "/server/webservices/certificatees/new", selectedServerId)} target="_blank">
                                                                 <Button
-                                                                    variant={block.sslCertificateFile === expectedCertificateFileName ? "outline" : "default"}
+                                                                    type={block.sslCertificateFile === expectedCertificateFileName ? "outlined" : "solid"} variant="primary"
                                                                     size="sm"
                                                                     className={`h-7 text-xs ${block.sslCertificateFile !== expectedCertificateFileName ? 'bg-amber-600 hover:bg-amber-700 text-white' : ''}`}
                                                                 >
@@ -1817,7 +1817,7 @@ export default function NginxConfigEditor({ configId }: NginxConfigEditorProps) 
                                                                                         className="h-9 bg-background flex-1"
                                                                                     />
                                                                                     <Button
-                                                                                        variant="plain"
+                                                                                        type="ghost" variant="primary"
                                                                                         size="sm"
                                                                                         className="h-9 w-9 p-0 text-destructive hover:bg-destructive/10"
                                                                                         onClick={() => removeCustomHeader(block.id, rule.id, header.id)}
@@ -1830,7 +1830,7 @@ export default function NginxConfigEditor({ configId }: NginxConfigEditorProps) 
                                                                     )}
 
                                                                     <Button
-                                                                        variant="outlined"
+                                                                        type="outlined" variant="primary"
                                                                         size="sm"
                                                                         onClick={() => addCustomHeader(block.id, rule.id)}
                                                                     >
@@ -1870,7 +1870,7 @@ export default function NginxConfigEditor({ configId }: NginxConfigEditorProps) 
                                                     {rIdx !== 0 && (
                                                         <div className="mt-6 flex justify-end">
                                                             <Button
-                                                                variant="plain"
+                                                                type="ghost" variant="primary"
                                                                 size="sm"
                                                                 className="text-destructive hover:bg-destructive/10 h-8"
                                                                 onClick={() => removePathRule(block.id, rule.id)}
@@ -1888,7 +1888,7 @@ export default function NginxConfigEditor({ configId }: NginxConfigEditorProps) 
 
                                     <Button
                                         onClick={() => addPathRule(block.id)}
-                                        variant="ghost"
+                                        type="ghost" variant="primary"
                                         size="sm"
                                         className="w-full mt-2 h-9 border border-dashed border-border/50 text-muted-foreground hover:text-primary hover:border-primary-900/50 hover:bg-primary/5 transition-all rounded-lg"
                                     >
@@ -1901,7 +1901,7 @@ export default function NginxConfigEditor({ configId }: NginxConfigEditorProps) 
 
                         <Button
                             onClick={() => addDomainBlock()}
-                            variant="outline"
+                            type="outlined" variant="primary"
                             size="default"
                             className="w-full h-11 border-2 border-dashed border-border/50 text-muted-foreground hover:text-primary hover:border-primary-900/50 hover:bg-primary/5 transition-all rounded-lg font-semibold"
                         >
@@ -2006,7 +2006,7 @@ export default function NginxConfigEditor({ configId }: NginxConfigEditorProps) 
 
                                 {configName && (
                                     <Button
-                                        variant="solid"
+                                        type="solid" variant="primary"
                                         onClick={handleDelete}
                                         disabled={deleting || deploying}
                                         className="min-w-[240px]"

@@ -28,7 +28,7 @@ export function DeleteConnectionButton({ connectionId }: { connectionId: string 
   };
 
   return (
-    <Button onClick={handleDelete} variant="solid">
+    <Button onClick={handleDelete} type="solid" variant="primary">
       Delete connection
     </Button>
   );

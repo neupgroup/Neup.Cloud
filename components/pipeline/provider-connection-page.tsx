@@ -646,7 +646,7 @@ export function PipelineProviderConnectionPage({ provider }: { provider: Pipelin
                         {connection ? (
                           <Button
                             htmlType="button"
-                            variant="outlined"
+                            type="outlined" variant="primary"
                             className="rounded-2xl border-slate-200 bg-white"
                             onClick={handleUseSavedDraft}
                           >
@@ -656,7 +656,7 @@ export function PipelineProviderConnectionPage({ provider }: { provider: Pipelin
                         ) : null}
                         <Button
                           htmlType="button"
-                          variant="outlined"
+                          type="outlined" variant="primary"
                           className="rounded-2xl border-slate-200 bg-white"
                           onClick={handleLoadExample}
                         >
@@ -664,7 +664,7 @@ export function PipelineProviderConnectionPage({ provider }: { provider: Pipelin
                         </Button>
                         <Button
                           htmlType="button"
-                          variant="outlined"
+                          type="outlined" variant="primary"
                           className="rounded-2xl border-rose-200 bg-white text-rose-700 hover:bg-rose-50 hover:text-rose-700"
                           onClick={handleClear}
                         >
@@ -750,7 +750,7 @@ export function PipelineProviderConnectionPage({ provider }: { provider: Pipelin
                         <LinkButton className="rounded-2xl" href="/pipeline/editor">
                           Open pipeline editor
                         </LinkButton>
-                        <LinkButton variant="outlined" className="rounded-2xl border-slate-200 bg-white" href="/pipeline">
+                        <LinkButton type="outlined" variant="primary" className="rounded-2xl border-slate-200 bg-white" href="/pipeline">
                           Back to pipeline
                         </LinkButton>
                       </div>

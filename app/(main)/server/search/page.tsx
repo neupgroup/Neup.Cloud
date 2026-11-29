@@ -173,7 +173,7 @@ function ServerSearchContent() {
                   <FileSearch className="h-5 w-5 text-muted-foreground" />
                   Search
                 </span>
-                <Button variant="outlined" onClick={handleRootModeToggle}>
+                <Button type="outlined" variant="primary" onClick={handleRootModeToggle}>
                   {rootMode ? (
                     <>
                       <ShieldOff className="mr-2 h-4 w-4" /> Turn Root Off
@@ -241,7 +241,7 @@ function ServerSearchContent() {
                   </Button>
                   <Button
                     htmlType="button"
-                    variant="outlined"
+                    type="outlined" variant="primary"
                     className="w-full sm:w-auto"
                     onClick={() => {
                       setQuery('');
@@ -323,12 +323,12 @@ function ServerSearchContent() {
                           </TableCell>
                           <TableCell className="text-right">
                             <div className="flex justify-end gap-2">
-                              <LinkButton variant="outlined" size="sm" href={viewerHref} onClick={(e) => e.stopPropagation()}>
+                              <LinkButton type="outlined" variant="primary" size="sm" href={viewerHref} onClick={(e) => e.stopPropagation()}>
 
                                   <ExternalLink className="mr-2 h-4 w-4" />
                                   Open
                               </LinkButton>
-                              <LinkButton variant="tinted" size="sm" href={openFilesHref} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
+                              <LinkButton type="tinted" variant="primary" size="sm" href={openFilesHref} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
 
                                   <FolderOpen className="mr-2 h-4 w-4" />
                                   Open in Files

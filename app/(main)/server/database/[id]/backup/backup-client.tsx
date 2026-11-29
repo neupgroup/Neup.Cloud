@@ -105,7 +105,7 @@ export function BackupClientPage({ serverId, engine, dbName, databaseSize }: Bac
         <div className="grid gap-8 animate-in fade-in slide-in-from-bottom-2 duration-500">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="space-y-1">
-                    <LinkButton variant='text' className="pl-0 hover:bg-transparent text-muted-foreground hover:text-foreground" href={withSelectedServer(`/server/database/${engine}-${dbName}`)}>
+                    <LinkButton type="ghost" variant="primary" className="pl-0 hover:bg-transparent text-muted-foreground hover:text-foreground" href={withSelectedServer(`/server/database/${engine}-${dbName}`)}>
 
                             <ChevronLeft className="h-4 w-4 mr-1" /> Back to Database
                     </LinkButton>
@@ -189,7 +189,7 @@ export function BackupClientPage({ serverId, engine, dbName, databaseSize }: Bac
                             </li>
                         </ul>
                         <Button
-                            variant="tinted"
+                            type="tinted" variant="primary"
                             className="w-full h-11"
                             onClick={() => handleBackup('schema')}
                             disabled={isGenerating !== null}

@@ -315,10 +315,10 @@ export function CreateCertificateForm({
                                         </p>
                                     </div>
                                     <div className="flex gap-2">
-                                        <Button htmlType="button" variant="outline" size="sm" onClick={handleResumeSavedSession}>
+                                        <Button htmlType="button" type="outlined" variant="primary" size="sm" onClick={handleResumeSavedSession}>
                                             Resume
                                         </Button>
-                                        <Button htmlType="button" variant="ghost" size="sm" onClick={handleDiscardSavedSession}>
+                                        <Button htmlType="button" type="ghost" variant="primary" size="sm" onClick={handleDiscardSavedSession}>
                                             <Trash2 className="h-4 w-4 mr-1" />
                                             Clear
                                         </Button>
@@ -408,7 +408,7 @@ export function CreateCertificateForm({
                                         <Button
                                             htmlType="button"
                                             size="icon"
-                                            variant="outline"
+                                            type="outlined" variant="primary"
                                             className="h-8 w-8"
                                             onClick={() => {
                                                 navigator.clipboard.writeText(dnsData.dnsRecord);
@@ -429,7 +429,7 @@ export function CreateCertificateForm({
                                         <Button
                                             htmlType="button"
                                             size="icon"
-                                            variant="outline"
+                                            type="outlined" variant="primary"
                                             className="h-8 w-8"
                                             onClick={() => {
                                                 navigator.clipboard.writeText(dnsData.challenge);
@@ -443,13 +443,13 @@ export function CreateCertificateForm({
                             </div>
 
                             <div className="flex flex-wrap gap-2 pt-2">
-                                <Button htmlType="button" variant="outline" onClick={openTerminal}>
+                                <Button htmlType="button" type="outlined" variant="primary" onClick={openTerminal}>
                                     <Terminal className="h-4 w-4 mr-2" />
                                     Open Terminal
                                 </Button>
                                 <Button
                                     htmlType="button"
-                                    variant="ghost"
+                                    type="ghost" variant="primary"
                                     onClick={() => {
                                         navigator.clipboard.writeText(terminalSession.sessionId);
                                         toast({ title: 'Session ID copied' });
@@ -471,10 +471,10 @@ export function CreateCertificateForm({
                         </Button>
                     ) : (
                         <div className="flex w-full gap-2">
-                            <Button variant="ghost" onClick={() => setStep('input')} disabled={generating}>
+                            <Button type="ghost" variant="primary" onClick={() => setStep('input')} disabled={generating}>
                                 Back
                             </Button>
-                            <Button variant="outline" onClick={openTerminal} disabled={generating || !terminalSession}>
+                            <Button type="outlined" variant="primary" onClick={openTerminal} disabled={generating || !terminalSession}>
                                 <Terminal className="mr-2 h-4 w-4" />
                                 Open Terminal
                             </Button>

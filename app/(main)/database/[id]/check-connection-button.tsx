@@ -26,7 +26,7 @@ export function CheckConnectionButton({ connectionId }: { connectionId: string }
   };
 
   return (
-    <Button onClick={handleCheck} variant="outlined">
+    <Button onClick={handleCheck} type="outlined" variant="primary">
       Check for connection
     </Button>
   );

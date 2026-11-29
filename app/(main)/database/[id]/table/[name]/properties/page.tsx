@@ -45,7 +45,7 @@ export default async function DatabaseTablePropertiesPage({ params }: Props) {
           }
           description={`Manage indexes, primary keys, columns, and destructive actions for ${connection.title}`}
         >
-          <LinkButton variant="outlined" href={`/database/${connection.id}/table/${encodeURIComponent(tableName)}`}>
+          <LinkButton type="outlined" variant="primary" href={`/database/${connection.id}/table/${encodeURIComponent(tableName)}`}>
 
               Browse data
           </LinkButton>
