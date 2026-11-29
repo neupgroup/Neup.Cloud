@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Animated, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Stack, useRouter } from 'expo-router';
 import { colors, spacing } from '@base/theme';
-import { getActiveServers, getServerConnectionStatuses, type Server } from '@/services/servers';
+import { getActiveServers, getServerConnectionStatus, type Server } from '@/services/servers';
 import { useAuthSession } from '@/@neup/auth/AuthSessionProvider';
 
 // Show active servers and their current SSH reachability.
@@ -15,17 +15,27 @@ export default function ServersScreen() {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState('');
   const [connectivity, setConnectivity] = useState<Record<string, boolean>>({});
+  const [checkingConnectivity, setCheckingConnectivity] = useState<Record<string, boolean>>({});
 
   // Load the server list, then update status dots as connectivity checks return.
   const loadServers = useCallback(async () => {
     if (!session.token) return;
     setError('');
     try {
-      setServers(await getActiveServers(session.token));
+      const activeServers = await getActiveServers(session.token);
+      setServers(activeServers);
       setConnectivity({});
-      void getServerConnectionStatuses(session.token)
-        .then((statuses) => setConnectivity(Object.fromEntries(statuses.map((status) => [status.id, status.online]))))
-        .catch(() => undefined);
+      setCheckingConnectivity(Object.fromEntries(activeServers.map((server) => [server.id, true])));
+      void Promise.all(activeServers.map(async (server) => {
+        try {
+          const status = await getServerConnectionStatus(session.token as string, server.id);
+          setConnectivity((current) => ({ ...current, [server.id]: status.online }));
+        } catch {
+          setConnectivity((current) => ({ ...current, [server.id]: false }));
+        } finally {
+          setCheckingConnectivity((current) => ({ ...current, [server.id]: false }));
+        }
+      }));
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Unable to load servers.');
     } finally {
@@ -53,7 +63,7 @@ export default function ServersScreen() {
       <Text style={styles.title}>Servers</Text>
       <Text style={styles.subtitle}>Your active servers and their connection status.</Text>
       <Text style={styles.sectionTitle}>Active servers <Text style={styles.count}>{servers.length}</Text></Text>
-      {loading ? <ServerListSkeleton /> : error ? <StateCard title="Couldn’t load servers" message={error} actionLabel="Try again" onAction={() => { setLoading(true); void loadServers(); }} /> : servers.length ? servers.map((server) => <ServerCard key={server.id} server={server} isOnline={connectivity[server.id] === true} onPress={() => router.push(`/server/${encodeURIComponent(server.id)}`)} />) : <StateCard title="No active servers" message="Active servers available to your account will appear here." />}
+      {loading ? <ServerListSkeleton /> : error ? <StateCard title="Couldn’t load servers" message={error} actionLabel="Try again" onAction={() => { setLoading(true); void loadServers(); }} /> : servers.length ? servers.map((server) => <ServerCard key={server.id} server={server} isOnline={connectivity[server.id] === true} isChecking={checkingConnectivity[server.id] === true} onPress={() => router.push(`/server/${encodeURIComponent(server.id)}`)} />) : <StateCard title="No active servers" message="Active servers available to your account will appear here." />}
     </ScrollView>
   </SafeAreaView>;
 }
@@ -66,12 +76,36 @@ function ServerListSkeleton() {
 }
 
 // Show the initial, connection indicator, and address for one server.
-function ServerCard({ server, isOnline, onPress }: { server: Server; isOnline: boolean; onPress: () => void }) {
+function ServerCard({ server, isOnline, isChecking, onPress }: { server: Server; isOnline: boolean; isChecking: boolean; onPress: () => void }) {
   return <Pressable accessibilityRole="button" accessibilityLabel={`Manage ${server.name}`} onPress={onPress} style={styles.serverCard}>
     <View style={styles.initial}><Text style={styles.initialText}>{server.name.trim().charAt(0).toUpperCase() || 'S'}</Text></View>
-    <View style={styles.serverCopy}><View style={styles.serverHeading}><View accessibilityLabel={isOnline ? 'Server reachable' : 'Server not connected'} style={[styles.statusDot, isOnline && styles.statusDotOnline]} /><Text numberOfLines={1} style={styles.serverName}>{server.name}</Text></View><Text style={styles.ip}>{server.publicIp}</Text></View>
+    <View style={styles.serverCopy}><View style={styles.serverHeading}><ServerStatusDot isOnline={isOnline} isChecking={isChecking} /><Text numberOfLines={1} style={styles.serverName}>{server.name}</Text></View><Text style={styles.ip}>{server.publicIp}</Text></View>
     <Text accessibilityElementsHidden style={styles.chevron}>›</Text>
   </Pressable>;
+}
+
+// Animate the pending status dot between grey and white until reachability returns.
+function ServerStatusDot({ isOnline, isChecking }: { isOnline: boolean; isChecking: boolean }) {
+  const animation = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    if (!isChecking) {
+      animation.stopAnimation();
+      animation.setValue(0);
+      return;
+    }
+
+    const pulse = Animated.loop(Animated.sequence([
+      Animated.timing(animation, { toValue: 1, duration: 700, useNativeDriver: false }),
+      Animated.timing(animation, { toValue: 0, duration: 700, useNativeDriver: false }),
+    ]));
+    pulse.start();
+    return () => pulse.stop();
+  }, [animation, isChecking]);
+
+  const animatedColor = animation.interpolate({ inputRange: [0, 1], outputRange: ['#8b9099', '#ffffff'] });
+  const accessibilityLabel = isChecking ? 'Checking server status' : isOnline ? 'Server reachable' : 'Server not connected';
+  return <Animated.View accessibilityLabel={accessibilityLabel} style={[styles.statusDot, isChecking ? { backgroundColor: animatedColor } : isOnline ? styles.statusDotOnline : undefined]} />;
 }
 
 // Show a load failure or empty state and allow retrying failed requests.

@@ -26,9 +26,7 @@ import { useSelectedServerId } from '@/hooks/use-selected-server';
 
 const APP_BASEPATH = process.env.NEXT_PUBLIC_APP_BASEPATH ?? '';
 
-type ConnectivityResponse = {
-  result?: Array<{ id: string; online: boolean }>;
-};
+type ConnectivityResponse = { result?: { id: string; online: boolean } };
 
 export default function ServersPage() {
   const router = useRouter();
@@ -38,6 +36,7 @@ export default function ServersPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [switchingId, setSwitchingId] = useState<string | null>(null);
   const [connectivity, setConnectivity] = useState<Record<string, boolean>>({});
+  const [checkingConnectivity, setCheckingConnectivity] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     let isMounted = true;
@@ -48,15 +47,22 @@ export default function ServersPage() {
         const data = await getServers();
         if (isMounted) {
           setServers(data);
+          setCheckingConnectivity(Object.fromEntries(data.map((server) => [server.id, true])));
         }
-        void fetch(`${APP_BASEPATH}/bridge/api.v1/servers/connectivity`, { cache: 'no-store' })
-          .then(async (response) => {
-            if (!response.ok) return;
+        void Promise.all(data.map(async (server) => {
+          try {
+            const response = await fetch(`${APP_BASEPATH}/bridge/api.v1/servers/${encodeURIComponent(server.id)}/connectivity`, { cache: 'no-store' });
+            if (!response.ok) throw new Error('Unable to check server connectivity.');
             const payload = await response.json() as ConnectivityResponse;
-            if (!isMounted || !payload.result) return;
-            setConnectivity(Object.fromEntries(payload.result.map((item) => [item.id, item.online])));
-          })
-          .catch(() => undefined);
+            if (isMounted && payload.result) {
+              setConnectivity((current) => ({ ...current, [server.id]: payload.result?.online === true }));
+            }
+          } catch {
+            if (isMounted) setConnectivity((current) => ({ ...current, [server.id]: false }));
+          } finally {
+            if (isMounted) setCheckingConnectivity((current) => ({ ...current, [server.id]: false }));
+          }
+        }));
       } finally {
         if (isMounted) {
           setIsLoading(false);
@@ -91,6 +97,7 @@ export default function ServersPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-8 py-12">
+      <style jsx global>{`@keyframes serverStatusPulse { from { background-color: #8b9099; } to { background-color: #ffffff; } }`}</style>
       <div className="space-y-1">
         <h1 className="text-3xl font-bold tracking-tight">Server Dashboard</h1>
         <p className="text-sm text-muted-foreground">
@@ -134,7 +141,11 @@ export default function ServersPage() {
                       {server.name.trim().charAt(0).toUpperCase() || <ServerIcon className="h-4 w-4" />}
                     </span>
                     <span className="flex items-center gap-2">
-                      <span aria-label={connectivity[server.id] ? 'Server reachable' : 'Server status unknown or unreachable'} className={`h-2 w-2 rounded-full ${connectivity[server.id] ? 'bg-emerald-500' : 'bg-gray-400'}`} />
+                      <span
+                        aria-label={checkingConnectivity[server.id] ? 'Checking server status' : connectivity[server.id] ? 'Server reachable' : 'Server status unknown or unreachable'}
+                        className={`h-2 w-2 rounded-full ${connectivity[server.id] ? 'bg-emerald-500' : 'bg-gray-400'}`}
+                        style={checkingConnectivity[server.id] ? { animation: 'serverStatusPulse 900ms ease-in-out infinite alternate' } : undefined}
+                      />
                       {server.name}
                     </span>
                   </span>
