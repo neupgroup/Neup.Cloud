@@ -12,6 +12,10 @@ export type Server = {
 export type ServerApplication = { id: string; name: string; language?: string; location?: string; repository?: string; appIcon?: string | null; information?: { supervisorServiceName?: string } };
 export type ServerApplicationStatus = { processStatus: 'running' | 'stopped' | 'error' | 'not_running' | 'unknown'; availability: 'active' | 'inactive' | 'checking' | 'unknown'; uptime: string; metrics: { memory?: string; cpu?: string }; lastChecked: string; details?: string };
 export type ServerApplicationLog = { kind: 'terminal' | 'error'; output: string };
+export type NginxConfiguration = { id: string; name: string; isSynced?: boolean; serverName?: string; value?: { domainName?: string; serverIp?: string }; content?: string };
+export type SslCertificate = { fileName: string; commonName: string; notBefore: string; notAfter: string; issuer: string; validUntil: string | null };
+export type SslCertificateDetails = SslCertificate & { subject: string; fingerprint: string; serial: string; sans: string[]; fullText: string };
+export type CertificateIssueResult = { success: boolean; message?: string; output?: string; actionRequired?: string; challenge?: string; dnsRecord?: string; sessionId?: string; error?: string };
 export type PackageUpdate = { name: string; currentVersion: string; newVersion: string; architecture: string; path: string };
 export type ServerPackageDetails = { raw: string; description: string; homepage: string | null };
 
@@ -267,6 +271,74 @@ export async function cloneServerApplicationRepository(token: string, serverId: 
 // Create and map an application on the selected server.
 export async function createServerApplication(token: string, serverId: string, application: { name: string; location: string; language: string; repository?: string }) {
   return requestApplicationApi<ServerApplication>(token, serverId, '', 'POST', application);
+}
+
+// Load Nginx site configurations from one server.
+export async function getNginxConfigurations(token: string, serverId: string) {
+  return requestWebserviceApi<NginxConfiguration[]>(token, serverId, '/configurations/nginx');
+}
+
+// Load one Nginx site configuration's raw content.
+export async function getNginxConfiguration(token: string, serverId: string, configId: string) {
+  return requestWebserviceApi<NginxConfiguration>(token, serverId, `/configurations/nginx/${encodeURIComponent(configId)}`);
+}
+
+// Deploy a new Nginx site configuration.
+export async function createNginxConfiguration(token: string, serverId: string, name: string, content: string) {
+  return requestWebserviceApi<{ success: boolean; message?: string }>(token, serverId, '/configurations/nginx', 'POST', { name, content });
+}
+
+// Update and reload an existing Nginx site configuration.
+export async function updateNginxConfiguration(token: string, serverId: string, configId: string, content: string) {
+  return requestWebserviceApi<{ success: boolean; message?: string }>(token, serverId, `/configurations/nginx/${encodeURIComponent(configId)}`, 'PATCH', { content });
+}
+
+// Delete an Nginx site configuration.
+export async function deleteNginxConfiguration(token: string, serverId: string, configId: string) {
+  return requestWebserviceApi<{ success: boolean; message?: string }>(token, serverId, `/configurations/nginx/${encodeURIComponent(configId)}`, 'DELETE');
+}
+
+// Load installed SSL certificates from one server.
+export async function getSslCertificates(token: string, serverId: string) {
+  return requestWebserviceApi<SslCertificate[]>(token, serverId, '/certificates');
+}
+
+// Load details for one installed certificate.
+export async function getSslCertificate(token: string, serverId: string, certificateId: string) {
+  return requestWebserviceApi<SslCertificateDetails>(token, serverId, `/certificates/${encodeURIComponent(certificateId)}`);
+}
+
+// Issue a new certificate for one or more domains.
+export async function issueSslCertificate(token: string, serverId: string, name: string, domains: string[], sessionId: string) {
+  return requestWebserviceApi<CertificateIssueResult>(token, serverId, '/certificates', 'POST', { name, domains, sessionId });
+}
+
+// Complete DNS validation for a wildcard certificate request.
+export async function verifySslCertificateChallenge(token: string, serverId: string, name: string, domains: string[], sessionId: string) {
+  return requestWebserviceApi<CertificateIssueResult>(token, serverId, '/certificates', 'POST', { action: 'verify', name, domains, sessionId });
+}
+
+// Reissue a certificate and return any wildcard DNS challenge instructions.
+export async function reissueSslCertificate(token: string, serverId: string, certificateId: string) {
+  return requestWebserviceApi<CertificateIssueResult>(token, serverId, `/certificates/${encodeURIComponent(certificateId)}`, 'PATCH', { action: 'reissue' });
+}
+
+// Delete an installed certificate from a server.
+export async function deleteSslCertificate(token: string, serverId: string, certificateId: string) {
+  return requestWebserviceApi<{ success: boolean; output?: string }>(token, serverId, `/certificates/${encodeURIComponent(certificateId)}`, 'DELETE');
+}
+
+// Complete one authenticated request to the server webservices API.
+async function requestWebserviceApi<T>(token: string, serverId: string, endpoint: string, method = 'GET', body?: Record<string, unknown>): Promise<T> {
+  if (!API_BASE_URL) throw new Error('Set EXPO_PUBLIC_API_BASE_URL to your Neup Cloud URL.');
+  const response = await fetch(`${API_BASE_URL}/bridge/api.v1/servers/${encodeURIComponent(serverId)}/webservices${endpoint}`, {
+    method,
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'x-auth': token },
+    ...(body ? { body: JSON.stringify(body) } : {}),
+  });
+  const payload = await response.json() as ServerApplicationResponse<T>;
+  if (!response.ok || payload.result === undefined || payload.result === null) throw new Error(payload.error?.description || 'Unable to complete the web services request.');
+  return payload.result;
 }
 
 // Send one authenticated request to the server application API.

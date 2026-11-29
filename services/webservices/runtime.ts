@@ -3,9 +3,9 @@ import { getDomains } from '@/services/domains/data';
 import { getServerForRunner } from '@/services/server/server-runtime';
 import type { WebServiceConfig } from '@/services/webservices/service';
 
-export async function getServerPublicIp(serverId: string) {
+export async function getServerPublicIp(serverId: string, accountId?: string) {
   try {
-    const server = await getServerForRunner(serverId);
+    const server = await getServerForRunner(serverId, accountId);
     if (!server) {
       return { success: false, error: 'Server not found' };
     }
@@ -66,13 +66,13 @@ export async function getServerPublicIp(serverId: string) {
   }
 }
 
-export async function getNginxConfigurationsForServer(serverId?: string): Promise<WebServiceConfig[]> {
+export async function getNginxConfigurationsForServer(serverId?: string, accountId?: string): Promise<WebServiceConfig[]> {
   try {
     if (!serverId) {
       return [];
     }
 
-    const server = await getServerForRunner(serverId);
+    const server = await getServerForRunner(serverId, accountId);
     if (!server || !server.username) {
       return [];
     }
@@ -164,13 +164,13 @@ export async function getNginxConfigurationsForServer(serverId?: string): Promis
   }
 }
 
-export async function getWebOrServerNginxConfigById(id: string, serverId?: string): Promise<WebServiceConfig | null> {
+export async function getWebOrServerNginxConfigById(id: string, serverId?: string, accountId?: string): Promise<WebServiceConfig | null> {
   if (!serverId) {
     return null;
   }
 
   try {
-    const server = await getServerForRunner(serverId);
+    const server = await getServerForRunner(serverId, accountId);
     if (!server || !server.username) {
       return null;
     }
@@ -238,6 +238,17 @@ export async function getWebOrServerNginxConfigById(id: string, serverId?: strin
     console.error('Error fetching/parsing server nginx config:', error);
     return null;
   }
+}
+
+// Read the raw contents of one Nginx site configuration from an authorized server.
+export async function getNginxConfigurationContent(serverId: string, configName: string, accountId?: string) {
+  if (!/^[a-zA-Z0-9._-]+$/.test(configName) || ['.', '..', 'default'].includes(configName)) return null;
+  const server = await getServerForRunner(serverId, accountId);
+  if (!server?.username) return null;
+  const quotedName = `'${configName.replace(/'/g, `'\\''`)}'`;
+  const command = `if [ -e /etc/nginx/sites-available/${quotedName} ]; then cat /etc/nginx/sites-available/${quotedName}; elif [ -e /etc/nginx/sites-enabled/${quotedName} ]; then cat /etc/nginx/sites-enabled/${quotedName}; else exit 1; fi`;
+  const result = await runCommandOnServer(server.publicIp, server.username, server.privateKey, command);
+  return result.code === 0 ? result.stdout : null;
 }
 
 function extractNamedBlocks(content: string, blockName: string): string[] {

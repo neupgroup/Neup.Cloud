@@ -152,28 +152,28 @@ export async function getLatestWebServiceConfig(
   }
 }
 
-export async function getNginxConfigurations(selectedServerId?: string | null): Promise<WebServiceConfig[]> {
+export async function getNginxConfigurations(selectedServerId?: string | null, accountId?: string): Promise<WebServiceConfig[]> {
   try {
     const cookieStore = await cookies();
     const serverId = selectedServerId?.trim() || cookieStore.get('selected_server')?.value;
-    return await getNginxConfigurationsForServer(serverId);
+    return await getNginxConfigurationsForServer(serverId, accountId);
   } catch (error) {
     console.error('Error getting combined nginx configs:', error);
     return [];
   }
 }
 
-export async function getWebOrServerNginxConfig(id: string): Promise<WebServiceConfig | null> {
+export async function getWebOrServerNginxConfig(id: string, selectedServerId?: string | null, accountId?: string): Promise<WebServiceConfig | null> {
   try {
     const cookieStore = await cookies();
-    const serverId = cookieStore.get('selected_server')?.value;
-    return await getWebOrServerNginxConfigById(id, serverId);
+    const serverId = selectedServerId?.trim() || cookieStore.get('selected_server')?.value;
+    return await getWebOrServerNginxConfigById(id, serverId, accountId);
   } catch (error) {
     console.error('Error fetching nginx config:', error);
     return null;
   }
 }
 
-export async function getServerPublicIp(serverId: string) {
-  return getServerPublicIpLogic(serverId);
+export async function getServerPublicIp(serverId: string, accountId?: string) {
+  return getServerPublicIpLogic(serverId, accountId);
 }

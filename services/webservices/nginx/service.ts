@@ -98,8 +98,8 @@ function normalizeWildcardDomains(domains: string[]) {
 /**
  * Fetch the public IP of a server by running a command on it
  */
-export async function getServerPublicIp(serverId: string) {
-    return getServerPublicIpLogic(serverId);
+export async function getServerPublicIp(serverId: string, accountId?: string) {
+    return getServerPublicIpLogic(serverId, accountId);
 }
 
 /**
@@ -119,9 +119,9 @@ export async function generateNginxConfigFromContext(config: NginxConfiguration)
  * Delete Nginx configuration from the server
  * Removes from both sites-available and sites-enabled, then reloads nginx
  */
-export async function deleteNginxConfig(serverId: string, configName: string) {
+export async function deleteNginxConfig(serverId: string, configName: string, accountId?: string) {
     try {
-        const server = await getServerForRunner(serverId);
+        const server = await getServerForRunner(serverId, accountId);
         if (!server) {
             return { success: false, error: 'Server not found' };
         }
@@ -185,7 +185,7 @@ export async function deleteNginxConfig(serverId: string, configName: string) {
 /**
  * Deploy the generated Nginx configuration to the server
  */
-export async function deployNginxConfig(serverId: string, configContent?: string, configName?: string) {
+export async function deployNginxConfig(serverId: string, configContent?: string, configName?: string, accountId?: string) {
     try {
         const finalConfig = configContent;
 
@@ -196,7 +196,7 @@ export async function deployNginxConfig(serverId: string, configContent?: string
             };
         }
 
-        const server = await getServerForRunner(serverId);
+        const server = await getServerForRunner(serverId, accountId);
         if (!server) {
             return { success: false, error: 'Server not found' };
         }
@@ -285,10 +285,11 @@ export async function generateSslCertificate(
     domains: string[],
     configName: string,
     step: 'init' | 'finalize-dns' = 'init',
-    liveSessionId?: string
+    liveSessionId?: string,
+    accountId?: string
 ) {
     try {
-        const server = await getServerForRunner(serverId);
+        const server = await getServerForRunner(serverId, accountId);
         if (!server) {
             return { success: false, error: 'Server not found' };
         }
@@ -365,7 +366,8 @@ export async function generateSslCertificate(
                 command,
                 `SSL Generation (Standalone): ${configName}`,
                 command,
-                `webservices:cert:generate`
+                `webservices:cert:generate`,
+                accountId
             );
 
             if (result.error) {
@@ -449,7 +451,8 @@ chmod +x ${hookScriptPath}
                 startCertbotCmd,
                 `Init SSL Wildcard: ${configName}`,
                 startCertbotCmd,
-                `webservices:cert:generate`
+                `webservices:cert:generate`,
+                accountId
             );
 
             // Poll for Challenge File (up to 30 seconds)
@@ -461,7 +464,7 @@ chmod +x ${hookScriptPath}
                 await new Promise(resolve => setTimeout(resolve, 2000));
 
                 const checkCmd = `if [ -f ${challengeFilePath} ]; then cat ${challengeFilePath}; fi`;
-                const checkResult = await executeQuickCommand(serverId, checkCmd);
+                const checkResult = await executeQuickCommand(serverId, checkCmd, accountId);
 
                 if (checkResult.output && checkResult.output.trim()) {
                     challengeToken = checkResult.output.trim();
@@ -472,7 +475,7 @@ chmod +x ${hookScriptPath}
 
             if (!challengeToken) {
                 // Read log to see why it failed
-                const logResult = await executeQuickCommand(serverId, `cat ${logFilePath}`);
+                const logResult = await executeQuickCommand(serverId, `cat ${logFilePath}`, accountId);
                 return {
                     success: false,
                     error: `Timed out waiting for DNS challenge generation. Certbot log: ${(logResult.output || '').slice(-500)}`
@@ -531,7 +534,7 @@ chmod +x ${hookScriptPath}
 
             // Signal Certbot to continue
             const signalCmd = `touch ${signalFilePath}`;
-            await executeQuickCommand(serverId, signalCmd);
+            await executeQuickCommand(serverId, signalCmd, accountId);
 
             // Wait for process to finish (poll PID file)
             // It might take time for Let's Encrypt to verify
@@ -543,7 +546,7 @@ chmod +x ${hookScriptPath}
 
                 // Check if PID is still running
                 const checkPidCmd = `if [ -f ${pidFilePath} ] && ps -p $(cat ${pidFilePath}) > /dev/null; then echo "running"; else echo "stopped"; fi`;
-                const checkResult = await executeQuickCommand(serverId, checkPidCmd);
+                const checkResult = await executeQuickCommand(serverId, checkPidCmd, accountId);
 
                 if (checkResult.output && checkResult.output.includes('stopped')) {
                     finished = true;
@@ -572,11 +575,12 @@ chmod +x ${hookScriptPath}
                 copyAndCheckCmd,
                 `Finalize SSL Wildcard: ${configName}`,
                 copyAndCheckCmd,
-                `webservices:cert:generate`
+                `webservices:cert:generate`,
+                accountId
             );
 
             // Archive the Certbot log to history for debugging/audit
-            await executeCommand(serverId, `cat ${logFilePath}`, `SSL Log: ${configName}`, undefined, `webservices:cert:generate`);
+            await executeCommand(serverId, `cat ${logFilePath}`, `SSL Log: ${configName}`, undefined, `webservices:cert:generate`, accountId);
 
             if (finalResult.output && finalResult.output.includes('SUCCESS')) {
                 if (liveSessionId) {
@@ -597,7 +601,7 @@ chmod +x ${hookScriptPath}
                 };
             } else {
                 // Fetch log for immediate error display
-                const logResult = await executeQuickCommand(serverId, `cat ${logFilePath}`);
+                const logResult = await executeQuickCommand(serverId, `cat ${logFilePath}`, accountId);
                 // Since executeQuickCommand also returns a result object with output/error
                 const logContent = logResult.output || logResult.error || 'No log content available';
 

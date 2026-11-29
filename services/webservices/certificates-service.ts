@@ -13,7 +13,7 @@ async function resolveSelectedServerId(selectedServerId?: string | null) {
     return cookieStore.get('selected_server')?.value ?? null;
 }
 
-export async function getCertificates(selectedServerId?: string | null) {
+export async function getCertificates(selectedServerId?: string | null, accountId?: string) {
     const serverId = await resolveSelectedServerId(selectedServerId);
 
     if (!serverId) {
@@ -37,7 +37,7 @@ export async function getCertificates(selectedServerId?: string | null) {
         fi
     `;
 
-    const result = await executeQuickCommand(serverId, command);
+    const result = await executeQuickCommand(serverId, command, accountId);
 
     if (result.error) {
         throw new Error(result.error);
@@ -89,7 +89,7 @@ export async function getCertificates(selectedServerId?: string | null) {
     return certs;
 }
 
-export async function getCertificate(fileName: string, selectedServerId?: string | null) {
+export async function getCertificate(fileName: string, selectedServerId?: string | null, accountId?: string) {
     const serverId = await resolveSelectedServerId(selectedServerId);
 
     if (!serverId) {
@@ -112,7 +112,7 @@ export async function getCertificate(fileName: string, selectedServerId?: string
         fi
     `;
 
-    const result = await executeQuickCommand(serverId, command);
+    const result = await executeQuickCommand(serverId, command, accountId);
 
     if (result.error) {
         throw new Error(result.error);
@@ -156,7 +156,7 @@ export async function getCertificate(fileName: string, selectedServerId?: string
     };
 }
 
-export async function deleteCertificate(fileName: string, selectedServerId?: string | null) {
+export async function deleteCertificate(fileName: string, selectedServerId?: string | null, accountId?: string) {
     const serverId = await resolveSelectedServerId(selectedServerId);
 
     if (!serverId) {
@@ -201,7 +201,7 @@ export async function deleteCertificate(fileName: string, selectedServerId?: str
         echo "Certificate deletion complete."
     `;
 
-    const result = await executeQuickCommand(serverId, command);
+    const result = await executeQuickCommand(serverId, command, accountId);
 
     if (result.error) {
         throw new Error(`Deletion failed: ${result.error}`);
@@ -210,7 +210,7 @@ export async function deleteCertificate(fileName: string, selectedServerId?: str
     return { success: true, output: result.output };
 }
 
-export async function reissueCertificate(fileName: string, domain: string, selectedServerId?: string | null) {
+export async function reissueCertificate(fileName: string, domain: string, selectedServerId?: string | null, accountId?: string) {
     const serverId = await resolveSelectedServerId(selectedServerId);
 
     if (!serverId) {
@@ -282,7 +282,8 @@ export async function reissueCertificate(fileName: string, domain: string, selec
             command,
             `Reissue Certificate: ${cleanDomain}`,
             certbotCommand,
-            `webservices:cert:reinstall`
+            `webservices:cert:reinstall`,
+            accountId
         );
 
         if (result.error) {

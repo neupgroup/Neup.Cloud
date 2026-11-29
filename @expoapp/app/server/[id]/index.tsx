@@ -108,6 +108,8 @@ export default function ServerDetailScreen() {
             <ManagementLink title="File manager" description="Browse files and folders on this server." icon="▤" onPress={() => router.push(`/server/${encodeURIComponent(server.id)}/files`)} />
             <ManagementLink title="Commands" description="Run commands and review terminal sessions." icon="$" onPress={() => router.push(`/server/${encodeURIComponent(server.id)}/commands`)} />
             <ManagementLink title="System updates" description="Review available package updates." icon="↻" onPress={() => router.push(`/server/${encodeURIComponent(server.id)}/updates`)} />
+            <ManagementLink title="Nginx configurations" description="Create and manage server website configurations." icon="⌘" onPress={() => router.push(`/server/${encodeURIComponent(server.id)}/webservices/configurations/nginx`)} />
+            <ManagementLink title="SSL certificates" description="Review, issue, renew, or remove certificates." icon="◇" onPress={() => router.push(`/server/${encodeURIComponent(server.id)}/webservices/certificates`)} />
             <ManagementLink title="Server settings" description="View server configuration and details." icon="⚙" onPress={() => {}} />
           </> : <ManagementLinksSkeleton />}
         </>}
