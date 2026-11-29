@@ -51,7 +51,7 @@ export default function HomeScreen() {
           </View>
         }
         ListEmptyComponent={
-          <View style={styles.message}>
+          <View style={loading ? styles.loadingMessage : styles.message}>
             {loading ? <ServerListSkeleton /> : <Text style={styles.messageText}>{error || 'No active servers found for this account.'}</Text>}
             {!!error && !loading && <Pressable onPress={() => { setLoading(true); void loadServers(); }}><Text style={styles.retry}>Try again</Text></Pressable>}
           </View>
@@ -99,10 +99,11 @@ const styles = StyleSheet.create({
   ip: { color: colors.muted, fontSize: 13 },
   arrow: { color: colors.muted, fontSize: 28, lineHeight: 30, marginLeft: spacing.md },
   message: { alignItems: 'center', padding: 28, gap: 12 },
+  loadingMessage: { width: '100%', alignItems: 'stretch', padding: 0 },
   messageText: { color: colors.muted, textAlign: 'center', fontSize: 14 },
   retry: { color: colors.accent, fontWeight: '600' },
-  skeletonList: { gap: spacing.md },
-  skeletonCard: { minHeight: 78, backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: 14, padding: spacing.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  skeletonList: { width: '100%', gap: spacing.md },
+  skeletonCard: { width: '100%', minHeight: 78, backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: 14, padding: spacing.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   skeletonCopy: { flex: 1, gap: 9 },
   skeletonBlock: { backgroundColor: colors.iconSurface, borderRadius: 6, opacity: 0.8 },
   skeletonName: { width: '58%', height: 16 },
