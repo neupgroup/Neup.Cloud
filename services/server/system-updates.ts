@@ -11,8 +11,8 @@ export type PackageUpdate = {
     path: string; // e.g. focal-updates
 };
 
-export async function getSystemUpdates(serverId: string) {
-    const server = await getServerForRunner(serverId);
+export async function getSystemUpdates(serverId: string, accountId?: string) {
+    const server = await getServerForRunner(serverId, accountId);
     if (!server || !server.username) {
         return { error: 'Server not found or misconfigured.' };
     }
@@ -87,8 +87,8 @@ export async function getSystemUpdates(serverId: string) {
     }
 }
 
-export async function refreshPackageList(serverId: string) {
-    const server = await getServerForRunner(serverId);
+export async function refreshPackageList(serverId: string, accountId?: string) {
+    const server = await getServerForRunner(serverId, accountId);
     if (!server || !server.username) {
         return { error: 'Server not found or misconfigured.' };
     }
