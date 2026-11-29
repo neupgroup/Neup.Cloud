@@ -331,12 +331,16 @@ export async function deleteSslCertificate(token: string, serverId: string, cert
 // Complete one authenticated request to the server webservices API.
 async function requestWebserviceApi<T>(token: string, serverId: string, endpoint: string, method = 'GET', body?: Record<string, unknown>): Promise<T> {
   if (!API_BASE_URL) throw new Error('Set EXPO_PUBLIC_API_BASE_URL to your Neup Cloud URL.');
-  const response = await fetch(`${API_BASE_URL}/bridge/api.v1/servers/${encodeURIComponent(serverId)}/webservices${endpoint}`, {
+  const url = `${API_BASE_URL}/bridge/api.v1/servers/${encodeURIComponent(serverId)}/webservices${endpoint}`;
+  const response = await fetch(url, {
     method,
     headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'x-auth': token },
     ...(body ? { body: JSON.stringify(body) } : {}),
   });
-  const payload = await response.json() as ServerApplicationResponse<T>;
+  const payload = await readJsonResponse<ServerApplicationResponse<T>>(response);
+  if (!payload) {
+    throw new Error(`Web services API returned a non-JSON response (HTTP ${response.status}) for ${new URL(url).pathname}. Check the API deployment and base URL.`);
+  }
   if (!response.ok || payload.result === undefined || payload.result === null) throw new Error(payload.error?.description || 'Unable to complete the web services request.');
   return payload.result;
 }
