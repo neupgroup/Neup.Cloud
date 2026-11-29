@@ -14,6 +14,7 @@ export type PackageUpdate = { name: string; currentVersion: string; newVersion: 
 export type ServerPackageDetails = { raw: string; description: string; homepage: string | null };
 
 type ServerListResponse = { result?: Server[]; error?: { description?: string } };
+type LegacyServerListResponse = { servers?: Server[]; error?: string };
 type ServerConnectivityResponse = { result?: ServerConnectionStatus[]; error?: { description?: string } };
 
 export type ServerConnectionStatus = { id: string; online: boolean; checkedAt: string };
@@ -104,13 +105,33 @@ export async function getServers(token: string): Promise<Server[]> {
   if (!API_BASE_URL) throw new Error('Set EXPO_PUBLIC_API_BASE_URL to your Neup Cloud URL.');
   if (!token) throw new Error('Your sign-in session is missing. Please sign in again.');
 
-  const response = await fetch(`${API_BASE_URL}/bridge/api.v1/servers`, {
-    method: 'GET',
-    headers: { Accept: 'application/json', 'x-auth': token },
-  });
-  const payload = await response.json() as ServerListResponse;
-  if (!response.ok || !payload.result) throw new Error(payload.error?.description || 'Unable to load servers.');
-  return payload.result;
+  const headers = { Accept: 'application/json', 'x-auth': token };
+  const response = await fetch(`${API_BASE_URL}/bridge/api.v1/servers`, { method: 'GET', headers });
+  const payload = await readJsonResponse<ServerListResponse>(response);
+  if (response.ok && Array.isArray(payload?.result)) return payload.result;
+  if (response.status !== 401 && (!payload || response.status === 404 || !Array.isArray(payload.result))) {
+    return getServersFromLegacyEndpoint(headers);
+  }
+  throw new Error(payload?.error?.description || `Unable to load servers (HTTP ${response.status}).`);
+}
+
+// Read the established MCP server list when the versioned list route is unavailable.
+async function getServersFromLegacyEndpoint(headers: Record<string, string>): Promise<Server[]> {
+  const response = await fetch(`${API_BASE_URL}/bridge/mcp.v1/servers/list`, { method: 'GET', headers });
+  const payload = await readJsonResponse<LegacyServerListResponse>(response);
+  if (!response.ok || !Array.isArray(payload?.servers)) {
+    throw new Error(payload?.error || `Unable to load servers (HTTP ${response.status}).`);
+  }
+  return payload.servers;
+}
+
+// Parse JSON responses without throwing on HTML or empty error pages.
+async function readJsonResponse<T>(response: Response): Promise<T | null> {
+  try {
+    return await response.json() as T;
+  } catch {
+    return null;
+  }
 }
 
 // Load only servers that are enabled and have not passed their expiration date.
