@@ -6,6 +6,7 @@ export type Server = {
   type: string;
   provider: string;
   publicIp: string;
+  moreDetails?: string | null;
 };
 
 export type ServerApplication = { id: string; name: string; language?: string; location?: string; appIcon?: string | null };
@@ -51,6 +52,32 @@ export async function getServers(token: string): Promise<Server[]> {
   const payload = await response.json() as ServerListResponse;
   if (!response.ok) throw new Error(payload.error || 'Unable to load servers.');
   return Array.isArray(payload.servers) ? payload.servers : [];
+}
+
+// Load only servers that are enabled and have not passed their expiration date.
+export async function getActiveServers(token: string): Promise<Server[]> {
+  const servers = await getServers(token);
+  return servers.filter(isActiveServer);
+}
+
+// Interpret server lifecycle metadata using the same active-state rules as the web homepage.
+function isActiveServer(server: Server) {
+  let metadata: Record<string, unknown> = {};
+  try {
+    const parsed = server.moreDetails ? JSON.parse(server.moreDetails) : {};
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) metadata = parsed;
+  } catch {
+    metadata = {};
+  }
+
+  const disabled = metadata.disabled === true || (typeof metadata.disabled === 'string' && metadata.disabled.trim().toLowerCase() === 'true');
+  const status = typeof metadata.status === 'string' ? metadata.status.trim().toLowerCase() : '';
+  if (disabled || status === 'disabled' || status === 'expired') return false;
+
+  const expiration = metadata.validTill ?? metadata.expiresAt;
+  if (typeof expiration !== 'string' || !expiration.trim()) return true;
+  const expirationTime = new Date(expiration).getTime();
+  return !Number.isFinite(expirationTime) || expirationTime > Date.now();
 }
 
 // Fetch live RAM, root storage, and network counters for one server.
