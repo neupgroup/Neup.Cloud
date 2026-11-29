@@ -4,9 +4,9 @@ import { colors } from '@base/theme';
 
 const tabs = [
   { label: 'Home', path: '/', icon: '⌂' },
+  { label: 'Servers', path: '/servers', icon: '▣' },
+  { label: 'Domains', path: '/domains', icon: '◎' },
   { label: 'Profile', path: '/profile', icon: '●' },
-  { label: 'Updates', path: '/updates', icon: '↑' },
-  { label: 'Logger', path: '/logger', icon: '≋' },
 ] as const;
 
 // Provide the main Expo app destinations in a persistent bottom bar.

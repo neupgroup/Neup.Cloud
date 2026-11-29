@@ -30,9 +30,22 @@ export default function ProfileScreen() {
         <ProfileField label="Account type" value={profile?.accountType} />
         <ProfileField label="Session" value={session.authenticated ? 'Signed in' : 'Signed out'} />
       </View>
+      <Text style={styles.sectionTitle}>Account tools</Text>
+      <ProfileLink title="Logger" description="Browse project logs and ingestion keys." icon="≋" onPress={() => router.push('/logger')} />
+      <ProfileLink title="Notifications" description="Review account and infrastructure updates." icon="↑" onPress={() => router.push('/updates')} />
+      <ProfileLink title="Applications" description="Open and manage your deployed applications." icon="▦" onPress={() => router.push('/applications')} />
       <Pressable accessibilityRole="button" onPress={() => void signOut()} style={styles.signOut}><Text style={styles.signOutText}>Sign out</Text></Pressable>
     </ScrollView>
   </SafeAreaView>;
+}
+
+// Render a profile shortcut card for an account tool.
+function ProfileLink({ title, description, icon, onPress }: { title: string; description: string; icon: string; onPress: () => void }) {
+  return <Pressable accessibilityRole="button" onPress={onPress} style={styles.toolCard}>
+    <View style={styles.toolIcon}><Text style={styles.toolGlyph}>{icon}</Text></View>
+    <View style={styles.toolCopy}><Text style={styles.toolTitle}>{title}</Text><Text style={styles.toolDescription}>{description}</Text></View>
+    <Text style={styles.toolArrow}>›</Text>
+  </Pressable>;
 }
 
 // Display one profile field with a readable fallback.
@@ -53,6 +66,14 @@ const styles = StyleSheet.create({
   field: { width: '100%', borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 12, marginTop: 12 },
   fieldLabel: { color: colors.muted, fontSize: 10 },
   fieldValue: { color: colors.foreground, fontSize: 12, fontWeight: '600', marginTop: 5 },
+  sectionTitle: { color: colors.foreground, fontSize: 14, fontWeight: '700', marginTop: 22, marginBottom: 10 },
+  toolCard: { minHeight: 70, flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 13, paddingHorizontal: 12, paddingVertical: 11, marginBottom: 8 },
+  toolIcon: { width: 38, height: 38, borderRadius: 11, backgroundColor: colors.iconSurface, alignItems: 'center', justifyContent: 'center', marginRight: 11 },
+  toolGlyph: { color: colors.accent, fontSize: 19, fontWeight: '700' },
+  toolCopy: { flex: 1 },
+  toolTitle: { color: colors.foreground, fontSize: 12, fontWeight: '700' },
+  toolDescription: { color: colors.muted, fontSize: 9, lineHeight: 14, marginTop: 4 },
+  toolArrow: { color: colors.muted, fontSize: 24, marginLeft: 8 },
   signOut: { alignItems: 'center', padding: 14, backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: 12, marginTop: 15 },
   signOutText: { color: '#f87171', fontSize: 13, fontWeight: '700' },
 });

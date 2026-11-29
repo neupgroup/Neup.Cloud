@@ -85,7 +85,7 @@ export default function ServerDetailScreen() {
         <View style={styles.headerCopy}><Text style={styles.eyebrow}>SERVER OVERVIEW</Text>{server ? <Text style={styles.title}>{server.name}</Text> : <SkeletonBlock width="72%" height={22} />}</View>
       </View>
       <ScrollView contentContainerStyle={styles.content} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refreshServer} tintColor={colors.accent} />}>
-        {!serverLoading && (serverError || !server) ? <View style={styles.empty}><Text style={styles.emptyTitle}>{serverError ? 'Couldn’t load server' : 'Server not found'}</Text><Text style={styles.muted}>{serverError || 'This server may have been removed or is not available to your account.'}</Text><Pressable onPress={() => void loadServer()} style={styles.retry}><Text style={styles.retryText}>Try again</Text></Pressable></View> : <>
+        {!serverLoading && (serverError || !server) ? <ServerLoadErrorCard error={serverError} notFound={!serverError} onRetry={() => void loadServer()} /> : <>
           {server ? <View style={styles.summaryCard}>
             <View style={styles.summaryIcon}><Text style={styles.summaryGlyph}>S</Text></View>
             <Text style={styles.summaryLabel}>PUBLIC IP ADDRESS</Text>
@@ -114,6 +114,25 @@ export default function ServerDetailScreen() {
       </ScrollView>
     </SafeAreaView>
   );
+}
+
+// Explain why server details could not be loaded and offer a retry.
+function ServerLoadErrorCard({ error, notFound, onRetry }: { error: string; notFound: boolean; onRetry: () => void }) {
+  const isOffline = !notFound && typeof globalThis.navigator !== 'undefined' && globalThis.navigator.onLine === false;
+  const title = notFound ? 'Server not found' : isOffline ? 'No internet connection' : 'Can’t connect to the server';
+  const message = notFound
+    ? 'This server may have been removed or is not available to your account.'
+    : isOffline
+      ? 'Your device appears to be offline. Reconnect to the internet, then try again.'
+      : 'The server could not be reached. Check that it is online, then try again.';
+
+  return <View style={styles.errorCard}>
+    <View style={[styles.errorIcon, isOffline && styles.offlineIcon]}><Text style={styles.errorGlyph}>{isOffline ? '⌁' : '!'}</Text></View>
+    <Text style={styles.errorTitle}>{title}</Text>
+    <Text style={styles.errorDescription}>{message}</Text>
+    {!!error && !isOffline && !notFound && <Text style={styles.errorDetail}>{error}</Text>}
+    <Pressable accessibilityRole="button" onPress={onRetry} style={styles.errorRetry}><Text style={styles.errorRetryText}>Try again</Text></Pressable>
+  </View>;
 }
 
 // Format byte counts for compact usage labels.
@@ -199,11 +218,15 @@ const styles = StyleSheet.create({
   linkCopy: { flex: 1 },
   linkTitle: { color: colors.foreground, fontSize: 14, fontWeight: '600' },
   linkDescription: { color: colors.muted, fontSize: 11, marginTop: 4 },
-  empty: { backgroundColor: colors.surface, borderRadius: 16, borderWidth: 1, borderColor: colors.border, padding: 20, alignItems: 'center', gap: 10 },
-  emptyTitle: { color: colors.foreground, fontSize: 16, fontWeight: '600' },
-  muted: { color: colors.muted, fontSize: 12, lineHeight: 18, textAlign: 'center' },
-  retry: { paddingHorizontal: 14, paddingVertical: 10, borderRadius: 9, backgroundColor: colors.iconSurface, marginTop: 5 },
-  retryText: { color: colors.accent, fontSize: 12, fontWeight: '600' },
+  errorCard: { backgroundColor: colors.surface, borderRadius: 18, borderWidth: 1, borderColor: colors.border, padding: 22, alignItems: 'center', gap: 11, marginTop: 8 },
+  errorIcon: { width: 48, height: 48, borderRadius: 16, backgroundColor: '#3a2528', alignItems: 'center', justifyContent: 'center', marginBottom: 3 },
+  offlineIcon: { backgroundColor: colors.iconSurface },
+  errorGlyph: { color: '#ff8b8b', fontSize: 23, fontWeight: '700' },
+  errorTitle: { color: colors.foreground, fontSize: 17, fontWeight: '700', textAlign: 'center' },
+  errorDescription: { color: colors.muted, fontSize: 12, lineHeight: 18, textAlign: 'center' },
+  errorDetail: { color: colors.muted, fontSize: 10, lineHeight: 15, textAlign: 'center' },
+  errorRetry: { paddingHorizontal: 16, paddingVertical: 10, borderRadius: 10, backgroundColor: colors.iconSurface, marginTop: 4 },
+  errorRetryText: { color: colors.accent, fontSize: 12, fontWeight: '700' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   skeletonBlock: { backgroundColor: colors.iconSurface, borderRadius: 6, opacity: 0.8 },
 });
