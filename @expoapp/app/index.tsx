@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { colors, spacing } from '@base/theme';
@@ -36,10 +36,6 @@ export default function HomeScreen() {
     if (session.token) void loadServers();
   }, [session.token, loadServers]);
 
-  if (session.loading || !session.authenticated) {
-    return <SafeAreaView style={styles.safe}><View style={styles.message}><ActivityIndicator color={colors.accent} /></View></SafeAreaView>;
-  }
-
   return (
     <SafeAreaView style={styles.safe}>
       <FlatList
@@ -56,7 +52,7 @@ export default function HomeScreen() {
         }
         ListEmptyComponent={
           <View style={styles.message}>
-            {loading ? <ActivityIndicator color={colors.accent} /> : <Text style={styles.messageText}>{error || 'No active servers found for this account.'}</Text>}
+            {loading ? <ServerListSkeleton /> : <Text style={styles.messageText}>{error || 'No active servers found for this account.'}</Text>}
             {!!error && !loading && <Pressable onPress={() => { setLoading(true); void loadServers(); }}><Text style={styles.retry}>Try again</Text></Pressable>}
           </View>
         }
@@ -65,6 +61,16 @@ export default function HomeScreen() {
       />
     </SafeAreaView>
   );
+}
+
+// Keep the homepage server list layout visible while server data loads.
+function ServerListSkeleton() {
+  return <View accessibilityLabel="Loading servers" style={styles.skeletonList}>
+    {[0, 1, 2].map((item) => <View key={item} style={styles.skeletonCard}>
+      <View style={styles.skeletonCopy}><View style={[styles.skeletonBlock, styles.skeletonName]} /><View style={[styles.skeletonBlock, styles.skeletonIp]} /></View>
+      <View style={[styles.skeletonBlock, styles.skeletonArrow]} />
+    </View>)}
+  </View>;
 }
 
 // Show the identifying details and connection state for one server.
@@ -95,4 +101,11 @@ const styles = StyleSheet.create({
   message: { alignItems: 'center', padding: 28, gap: 12 },
   messageText: { color: colors.muted, textAlign: 'center', fontSize: 14 },
   retry: { color: colors.accent, fontWeight: '600' },
+  skeletonList: { gap: spacing.md },
+  skeletonCard: { minHeight: 78, backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: 14, padding: spacing.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  skeletonCopy: { flex: 1, gap: 9 },
+  skeletonBlock: { backgroundColor: colors.iconSurface, borderRadius: 6, opacity: 0.8 },
+  skeletonName: { width: '58%', height: 16 },
+  skeletonIp: { width: '38%', height: 12 },
+  skeletonArrow: { width: 10, height: 18, marginLeft: spacing.md },
 });

@@ -11,6 +11,7 @@ export type Server = {
 
 export type ServerApplication = { id: string; name: string; language?: string; location?: string; appIcon?: string | null };
 export type PackageUpdate = { name: string; currentVersion: string; newVersion: string; architecture: string; path: string };
+export type ServerPackageDetails = { raw: string; description: string; homepage: string | null };
 
 type ServerListResponse = { servers?: Server[]; error?: string };
 
@@ -32,6 +33,10 @@ export type ServerStatus = {
 export type ServerUsageLogs = Pick<ServerStatus, 'cpuHistory' | 'ramHistory' | 'networkHistory' | 'temperatureHistory' | 'temperatureSupported'>;
 
 export type ServerFile = { name: string; type: 'directory' | 'file' | 'symlink'; size: number; lastModified: string; permissions: string; linkTarget?: string };
+export type SavedServerCommand = { id: string; name: string; command: string; description?: string };
+export type ServerCommandLog = { id: string; command: string; commandName?: string; output?: string; status: string; runAt: string; source?: string | null };
+export type LiveCommandInstance = { id: string; cwd?: string; status?: string; createdAt?: string };
+export type LiveCommandResult = { output: string; cwd?: string };
 
 type ServerUsageResponse = { result?: ServerUsage; error?: { description?: string } };
 type ServerStatusResponse = { result?: ServerStatus; error?: { description?: string } };
@@ -39,6 +44,57 @@ type ServerUsageLogsResponse = { result?: ServerUsageLogs; error?: { description
 type ServerFilesResponse = { result?: { files: ServerFile[]; error?: string }; error?: { description?: string } };
 type ServerApplicationsResponse = { result?: ServerApplication[]; error?: { description?: string } };
 type PackageUpdatesResponse = { result?: PackageUpdate[]; error?: { description?: string } };
+type ServerPackageDetailsResponse = { result?: ServerPackageDetails; error?: { description?: string } };
+type ServerPackageUpdateResponse = { result?: { success: boolean; output?: string }; error?: { description?: string } };
+type ServerCommandResponse<T> = { result?: T; error?: { description?: string } };
+
+// Send one authenticated request to a server command endpoint.
+async function requestServerCommandApi<T>(token: string, serverId: string, endpoint: string, method = 'GET', body?: Record<string, unknown>): Promise<T> {
+  if (!API_BASE_URL) throw new Error('Set EXPO_PUBLIC_API_BASE_URL to your Neup Cloud URL.');
+  const response = await fetch(`${API_BASE_URL}/bridge/api.v1/servers/${encodeURIComponent(serverId)}/commands${endpoint}`, {
+    method,
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'x-auth': token },
+    ...(body ? { body: JSON.stringify(body) } : {}),
+  });
+  const payload = await response.json() as ServerCommandResponse<T>;
+  if (!response.ok || payload.result === undefined) throw new Error(payload.error?.description || 'Unable to complete the server command request.');
+  return payload.result;
+}
+
+// Load the saved command shortcuts available in the web command manager.
+export async function getSavedServerCommands(token: string, serverId: string) {
+  return requestServerCommandApi<SavedServerCommand[]>(token, serverId, '');
+}
+
+// Execute a one-off command on the selected server.
+export async function runServerCustomCommand(token: string, serverId: string, command: string) {
+  return requestServerCommandApi<{ output: string }>(token, serverId, '/custom/run', 'POST', { command });
+}
+
+// Load recent command execution logs for the selected server.
+export async function getServerCommandLogs(token: string, serverId: string, limit = 100) {
+  return requestServerCommandApi<ServerCommandLog[]>(token, serverId, `/logs?limit=${limit}`);
+}
+
+// List live command sessions on the selected server.
+export async function getLiveCommandInstances(token: string, serverId: string) {
+  return requestServerCommandApi<LiveCommandInstance[]>(token, serverId, '/live/instances');
+}
+
+// Load one live command session's current state.
+export async function getLiveCommandInstance(token: string, serverId: string, instanceId: string) {
+  return requestServerCommandApi<LiveCommandInstance | null>(token, serverId, `/live/${encodeURIComponent(instanceId)}`);
+}
+
+// Create a live command session on the selected server.
+export async function createLiveCommandInstance(token: string, serverId: string, instanceId: string) {
+  return requestServerCommandApi<LiveCommandInstance>(token, serverId, `/live/${encodeURIComponent(instanceId)}`, 'POST', { status: 'active' });
+}
+
+// Execute one command in an existing live session.
+export async function runLiveServerCommand(token: string, serverId: string, instanceId: string, command: string) {
+  return requestServerCommandApi<LiveCommandResult>(token, serverId, `/live/${encodeURIComponent(instanceId)}`, 'POST', { command });
+}
 
 // Fetch the authenticated account's servers from the existing Cloud MCP HTTP endpoint.
 export async function getServers(token: string): Promise<Server[]> {
@@ -155,5 +211,29 @@ export async function getServerUpdates(token: string, serverId: string): Promise
   });
   const payload = await response.json() as PackageUpdatesResponse;
   if (!response.ok || !payload.result) throw new Error(payload.error?.description || 'Unable to load server updates.');
+  return payload.result;
+}
+
+// Load package metadata from the authorized server package update API.
+export async function getServerPackageDetails(token: string, serverId: string, packageName: string): Promise<ServerPackageDetails> {
+  if (!API_BASE_URL) throw new Error('Set EXPO_PUBLIC_API_BASE_URL to your Neup Cloud URL.');
+  const response = await fetch(`${API_BASE_URL}/bridge/api.v1/servers/${encodeURIComponent(serverId)}/servers/updates/${encodeURIComponent(packageName)}`, {
+    method: 'GET',
+    headers: { Accept: 'application/json', 'x-auth': token },
+  });
+  const payload = await response.json() as ServerPackageDetailsResponse;
+  if (!response.ok || !payload.result) throw new Error(payload.error?.description || 'Unable to load package details.');
+  return payload.result;
+}
+
+// Apply an available package upgrade to the authorized server.
+export async function updateServerPackage(token: string, serverId: string, packageName: string) {
+  if (!API_BASE_URL) throw new Error('Set EXPO_PUBLIC_API_BASE_URL to your Neup Cloud URL.');
+  const response = await fetch(`${API_BASE_URL}/bridge/api.v1/servers/${encodeURIComponent(serverId)}/servers/updates/${encodeURIComponent(packageName)}`, {
+    method: 'POST',
+    headers: { Accept: 'application/json', 'x-auth': token, 'Content-Type': 'application/json' },
+  });
+  const payload = await response.json() as ServerPackageUpdateResponse;
+  if (!response.ok || !payload.result?.success) throw new Error(payload.error?.description || 'Unable to update this package.');
   return payload.result;
 }

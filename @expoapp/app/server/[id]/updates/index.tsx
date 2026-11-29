@@ -67,18 +67,19 @@ export default function ServerUpdatesScreen() {
     <ScrollView contentContainerStyle={styles.content} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refreshUpdates} tintColor={colors.accent} />}>
       <Text style={styles.title}>System updates</Text>
       <Text style={styles.subtitle}>{loading ? 'Checking available package updates…' : error ? 'Update check failed' : updates.length ? `${updates.length} package update${updates.length === 1 ? '' : 's'} available` : 'This server is up to date.'}</Text>
-      {loading ? <View style={styles.stateCard}><ActivityIndicator color={colors.accent} /></View> : error ? <View style={styles.stateCard}><Text style={styles.stateTitle}>Couldn’t load updates</Text><Text style={styles.muted}>{error}</Text><Pressable accessibilityRole="button" onPress={refreshUpdates} style={styles.retry}><Text style={styles.retryText}>Try again</Text></Pressable></View> : updates.length ? updates.map((update) => <PackageUpdateCard key={`${update.name}-${update.architecture}`} update={update} />) : <View style={styles.stateCard}><View style={styles.successIcon}><Text style={styles.successGlyph}>✓</Text></View><Text style={styles.stateTitle}>All caught up</Text><Text style={styles.muted}>There are no package updates available for this server.</Text></View>}
+      {loading ? <View style={styles.stateCard}><ActivityIndicator color={colors.accent} /></View> : error ? <View style={styles.stateCard}><Text style={styles.stateTitle}>Couldn’t load updates</Text><Text style={styles.muted}>{error}</Text><Pressable accessibilityRole="button" onPress={refreshUpdates} style={styles.retry}><Text style={styles.retryText}>Try again</Text></Pressable></View> : updates.length ? updates.map((update) => <PackageUpdateCard key={`${update.name}-${update.architecture}`} update={update} onPress={() => router.push(`/server/${encodeURIComponent(serverId ?? '')}/updates/${encodeURIComponent(update.name)}`)} />) : <View style={styles.stateCard}><View style={styles.successIcon}><Text style={styles.successGlyph}>✓</Text></View><Text style={styles.stateTitle}>All caught up</Text><Text style={styles.muted}>There are no package updates available for this server.</Text></View>}
     </ScrollView>
   </SafeAreaView>;
 }
 
 // Render a package and its current and available versions.
-function PackageUpdateCard({ update }: { update: PackageUpdate }) {
-  return <View style={styles.updateCard}>
+function PackageUpdateCard({ update, onPress }: { update: PackageUpdate; onPress: () => void }) {
+  return <Pressable accessibilityRole="button" onPress={onPress} style={styles.updateCard}>
     <View style={styles.packageHeading}><View style={styles.packageIcon}><Text style={styles.packageGlyph}>↑</Text></View><View style={styles.packageCopy}><Text numberOfLines={1} style={styles.packageName}>{update.name}</Text><Text style={styles.architecture}>{update.architecture}</Text></View><View style={styles.availableBadge}><Text style={styles.availableText}>UPDATE</Text></View></View>
     <View style={styles.versionRow}><Version label="CURRENT" value={update.currentVersion} /><Text style={styles.versionArrow}>→</Text><Version label="AVAILABLE" value={update.newVersion} highlighted /></View>
     {update.path ? <Text numberOfLines={2} style={styles.packagePath}>{update.path}</Text> : null}
-  </View>;
+    <Text style={styles.openHint}>View package details ›</Text>
+  </Pressable>;
 }
 
 // Display a package version with a small descriptive label.
@@ -115,6 +116,7 @@ const styles = StyleSheet.create({
   versionValueHighlighted: { color: colors.accent },
   versionArrow: { color: colors.muted, fontSize: 17 },
   packagePath: { color: colors.muted, fontSize: 9, marginTop: 11 },
+  openHint: { color: colors.accent, fontSize: 10, fontWeight: '600', marginTop: 12 },
   stateCard: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: 15, padding: 22, minHeight: 135, alignItems: 'center', justifyContent: 'center', gap: 9 },
   stateTitle: { color: colors.foreground, fontSize: 15, fontWeight: '600', textAlign: 'center' },
   muted: { color: colors.muted, fontSize: 12, lineHeight: 18, textAlign: 'center' },

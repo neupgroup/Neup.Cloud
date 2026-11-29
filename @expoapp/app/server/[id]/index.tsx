@@ -106,6 +106,7 @@ export default function ServerDetailScreen() {
           {server ? <>
             <ManagementLink title="Applications" description="Deploy and manage apps on this server." icon="▦" onPress={() => router.push(`/applications?server=${encodeURIComponent(server.id)}`)} />
             <ManagementLink title="File manager" description="Browse files and folders on this server." icon="▤" onPress={() => router.push(`/server/${encodeURIComponent(server.id)}/files`)} />
+            <ManagementLink title="Commands" description="Run commands and review terminal sessions." icon="$" onPress={() => router.push(`/server/${encodeURIComponent(server.id)}/commands`)} />
             <ManagementLink title="System updates" description="Review available package updates." icon="↻" onPress={() => router.push(`/server/${encodeURIComponent(server.id)}/updates`)} />
             <ManagementLink title="Server settings" description="View server configuration and details." icon="⚙" onPress={() => {}} />
           </> : <ManagementLinksSkeleton />}
@@ -145,7 +146,7 @@ function SummarySkeleton() {
 
 // Render management link placeholders that keep the page layout stable while the server loads.
 function ManagementLinksSkeleton() {
-  return <>{[0, 1, 2].map((item) => <View key={item} style={styles.linkCard}><SkeletonBlock width={42} height={42} style={styles.linkSkeletonIcon} /><View style={styles.linkSkeletonCopy}><SkeletonBlock width="58%" height={13} /><SkeletonBlock width="86%" height={10} style={styles.metricDetailSkeleton} /></View><SkeletonBlock width={10} height={18} /></View>)}</>;
+  return <>{[0, 1, 2, 3, 4].map((item) => <View key={item} style={styles.linkCard}><SkeletonBlock width={42} height={42} style={styles.linkSkeletonIcon} /><View style={styles.linkSkeletonCopy}><SkeletonBlock width="58%" height={13} /><SkeletonBlock width="86%" height={10} style={styles.metricDetailSkeleton} /></View><SkeletonBlock width={10} height={18} /></View>)}</>;
 }
 
 // Render a neutral placeholder block used by the server detail loading layout.
