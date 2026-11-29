@@ -44,7 +44,7 @@ next-env.d.ts
 # firebase
 firebase-debug.log
 firestore-debug.log
-certificates
+/certificates
 
 # neup system and standard files.
 @neup

@@ -337,7 +337,22 @@ async function requestWebserviceApi<T>(token: string, serverId: string, endpoint
     headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'x-auth': token },
     ...(body ? { body: JSON.stringify(body) } : {}),
   });
-  const payload = await readJsonResponse<ServerApplicationResponse<T>>(response);
+  const responseText = await response.text();
+  if (endpoint.includes('/certificates') || endpoint === '/certificates') {
+    console.log(`[SSL certificates API] ${method} ${url}`, {
+      status: response.status,
+      ok: response.ok,
+      headers: Object.fromEntries(response.headers.entries()),
+      body: responseText,
+    });
+  }
+
+  let payload: ServerApplicationResponse<T> | null = null;
+  try {
+    payload = JSON.parse(responseText) as ServerApplicationResponse<T>;
+  } catch {
+    payload = null;
+  }
   if (!payload) {
     throw new Error(`Web services API returned a non-JSON response (HTTP ${response.status}) for ${new URL(url).pathname}. Check the API deployment and base URL.`);
   }
