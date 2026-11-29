@@ -1,0 +1,32 @@
+# dependencies
+node_modules/
+.expo/
+.expo-shared/
+
+# Expo build output
+dist/
+web-build/
+
+# Native build artifacts
+android/
+ios/
+*.keystore
+*.jks
+*.p8
+*.p12
+*.mobileprovision
+*.provisionprofile
+
+# Environment and local state
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+*.tsbuildinfo
+
+# IDE
+.idea/
+.vscode/*
+!.vscode/extensions.json
+

@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "Neup Cloud",
+    "slug": "neup-cloud",
+    "scheme": "neupcloud",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "plugins": ["expo-router", "expo-secure-store"],
+    "experiments": { "typedRoutes": true },
+    "android": { "package": "com.neup.cloud" },
+    "ios": { "bundleIdentifier": "com.neup.cloud" }
+  }
+}
