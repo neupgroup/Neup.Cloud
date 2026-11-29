@@ -238,7 +238,6 @@ const TIME_FRAMES = {
     '7d': { label: 'Last 7 Days', minutes: 10080 },
     '30d': { label: 'Last 30 Days', minutes: 43200 },
 };
-
 export default function StatusClient({ serverId, serverName }: { serverId?: string, serverName?: string }) {
     const { toast } = useToast();
     const router = useRouter();
@@ -257,7 +256,7 @@ export default function StatusClient({ serverId, serverName }: { serverId?: stri
     const [networkSearch, setNetworkSearch] = useState('');
     const [visibleConnectionsCount, setVisibleConnectionsCount] = useState(3);
 
-    const [endTime, setEndTime] = useState<number>(Date.now());
+    const [endTime, setEndTime] = useState<number>(() => Date.now());
     const [timeFrame, setTimeFrame] = useState<keyof typeof TIME_FRAMES>('1h');
 
     useEffect(() => {

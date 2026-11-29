@@ -4,6 +4,7 @@
 import { getServerForRunner } from '@/services/server/server-service';
 import { runCommandOnServer } from '@/services/server/ssh';
 import { revalidatePath } from 'next/cache';
+import { getServerUsageLogs } from '@/services/server/status/status-log';
 
 
 const STATUS_DIR = "/.status";
@@ -159,139 +160,30 @@ export async function getStatus(
     if (!server) return { error: 'Server not found.' };
     if (!server.username) return { error: 'Server SSH configuration is missing.' };
 
-    const endTs = endTime || Date.now();
-    const startTs = endTs - (durationMinutes * 60 * 1000);
-
-    // Convert to seconds for comparison with log timestamps
-    const startSec = Math.floor(startTs / 1000);
-    const endSec = Math.floor(endTs / 1000);
-
-    const checkPidCmd = `if pgrep -f neup-logger > /dev/null; then echo "active"; else echo "inactive"; fi`;
-
-
-    let intervalSec = 0;
-    if (durationMinutes <= 60) {
-        intervalSec = 0;
-    } else if (durationMinutes <= 360) { // 6h -> 15m
-        intervalSec = 15 * 60;
-    } else if (durationMinutes <= 720) { // 12h -> 30m
-        intervalSec = 30 * 60;
-    } else if (durationMinutes <= 1440) { // 24h -> 30m
-        intervalSec = 30 * 60;
-    } else if (durationMinutes <= 10080) { // 7d -> 4h
-        intervalSec = 240 * 60;
-    } else { // 30d -> 12h
-        intervalSec = 720 * 60;
-    }
-
-    // Use awk to filter and aggregate by timestamp range
-    const sudoPrefix = 'sudo -n';
-
-    const readCpuCmd = intervalSec === 0
-        ? `${sudoPrefix} awk -v start=${startSec} -v end=${endSec} '$1 >= start && $1 <= end' ${CPU_LOG} 2>/dev/null`
-        : `${sudoPrefix} awk -v start=${startSec} -v end=${endSec} -v interval=${intervalSec} '
-            $1 >= start && $1 <= end {
-                bin = int($1 / interval) * interval;
-                sum[bin] += $2;
-                count[bin]++;
-            }
-            END {
-                for (b in sum) print b, sum[b]/count[b]
-            }
-           ' ${CPU_LOG} 2>/dev/null | sort -n`;
-
-    const readRamCmd = intervalSec === 0
-        ? `${sudoPrefix} awk -v start=${startSec} -v end=${endSec} '$1 >= start && $1 <= end' ${RAM_LOG} 2>/dev/null`
-        : `${sudoPrefix} awk -v start=${startSec} -v end=${endSec} -v interval=${intervalSec} '
-            $1 >= start && $1 <= end {
-                bin = int($1 / interval) * interval;
-                sumTotal[bin] += $2;
-                sumUsed[bin] += $3;
-                count[bin]++;
-            }
-            END {
-                for (b in sumUsed) print b, int(sumTotal[b]/count[b]), int(sumUsed[b]/count[b])
-            }
-           ' ${RAM_LOG} 2>/dev/null | sort -n`;
-
-    const readNetCmd = intervalSec === 0
-        ? `${sudoPrefix} awk -v start=${startSec} -v end=${endSec} '$1 >= start && $1 <= end' ${NET_LOG} 2>/dev/null`
-        : `${sudoPrefix} awk -v start=${startSec} -v end=${endSec} -v interval=${intervalSec} '
-            $1 >= start && $1 <= end {
-                bin = int($1 / interval) * interval;
-                sumRX[bin] += $2;
-                sumTX[bin] += $3;
-                count[bin]++;
-            }
-            END {
-                for (b in sumRX) print b, int(sumRX[b]/count[b]), int(sumTX[b]/count[b])
-            }
-           ' ${NET_LOG} 2>/dev/null | sort -n`;
-
-    const checkTempSupportCmd = `${sudoPrefix} awk '$2 != "nan" { print "supported"; exit 0 } END { print "unsupported" }' ${TEMP_LOG} 2>/dev/null || echo "unsupported"`;
-
-    const readTempCmd = intervalSec === 0
-        ? `${sudoPrefix} awk -v start=${startSec} -v end=${endSec} '$1 >= start && $1 <= end { print $1, $2 }' ${TEMP_LOG} 2>/dev/null | sort -n`
-        : `${sudoPrefix} awk -v start=${startSec} -v end=${endSec} -v interval=${intervalSec} '
-            $1 >= start && $1 <= end {
-                bin = int($1 / interval) * interval;
-                if ($2 != "nan") { sumTemp[bin] += $2; count[bin]++; }
-            }
-            END {
-                binStart = int(start / interval) * interval;
-                for (b = binStart; b <= end; b += interval) {
-                    if (count[b] > 0) printf "%s %.2f\\n", b, sumTemp[b]/count[b];
-                    else print b, "nan";
-                }
-            }
-           ' ${TEMP_LOG} 2>/dev/null | sort -n`;
-
     try {
-        const [pidResult, cpuResult, ramResult, netResult, tempSupportResult, tempResult] = await Promise.all([
-            runCommandOnServer(server.publicIp, server.username, server.privateKey, checkPidCmd),
-            runCommandOnServer(server.publicIp, server.username, server.privateKey, readCpuCmd),
-            runCommandOnServer(server.publicIp, server.username, server.privateKey, readRamCmd),
-            runCommandOnServer(server.publicIp, server.username, server.privateKey, readNetCmd),
-            runCommandOnServer(server.publicIp, server.username, server.privateKey, checkTempSupportCmd),
-            runCommandOnServer(server.publicIp, server.username, server.privateKey, readTempCmd),
+        const historicalEndTime = endTime ?? Date.now();
+        const [trackingResult, usageResult] = await Promise.all([
+            runCommandOnServer(server.publicIp, server.username, server.privateKey, 'if pgrep -f neup-logger > /dev/null; then echo "active"; else echo "inactive"; fi'),
+            getServerUsageLogs(serverId, {
+                metrics: ['cpu', 'ram', 'network', 'temperature'],
+                endTime: historicalEndTime,
+                durationMinutes,
+            }, accountId),
         ]);
+        if (usageResult.error || !usageResult.data) return { error: usageResult.error || 'Failed to read status logs.' };
 
-        const isTracking = pidResult.stdout.trim() === 'active';
-        const temperatureSupported = tempSupportResult.stdout.trim() === 'supported';
-
-        const cpuHistory = cpuResult.stdout.trim().split('\n').filter(Boolean).map(line => {
-            const [timestamp, usage] = line.split(' ');
-            return { timestamp: parseInt(timestamp) * 1000, usage: parseFloat(usage) };
-        });
-
-        const ramHistory = ramResult.stdout.trim().split('\n').filter(Boolean).map(line => {
-            const [timestamp, total, used] = line.split(' ');
-            return { timestamp: parseInt(timestamp) * 1000, used: parseInt(used), total: parseInt(total) };
-        });
-
-        const networkHistory = netResult.stdout.trim().split('\n').filter(Boolean).map(line => {
-            const [timestamp, rx, tx] = line.split(' ');
-            // Convert bytes to MB
-            return {
-                timestamp: parseInt(timestamp) * 1000,
-                incoming: parseFloat((parseInt(rx) / (1024 * 1024)).toFixed(2)),
-                outgoing: parseFloat((parseInt(tx) / (1024 * 1024)).toFixed(2))
-            };
-        });
-
-        const temperatureHistory = tempResult.stdout.trim().split('\n').filter(Boolean).map(line => {
-            const [timestamp, celsius] = line.split(' ');
-            const parsedCelsius = parseFloat(celsius);
-            return {
-                timestamp: parseInt(timestamp) * 1000,
-                celsius: Number.isFinite(parsedCelsius) ? parsedCelsius : null
-            };
-        });
-
-        return { data: { isTracking, cpuHistory, ramHistory, temperatureSupported, temperatureHistory, networkHistory } };
-
-    } catch (e: any) {
-        return { error: `Failed to get status: ${e.message}` };
+        return {
+            data: {
+                isTracking: trackingResult.stdout.trim() === 'active',
+                cpuHistory: usageResult.data.cpuHistory ?? [],
+                ramHistory: usageResult.data.ramHistory ?? [],
+                networkHistory: usageResult.data.networkHistory ?? [],
+                temperatureHistory: usageResult.data.temperatureHistory ?? [],
+                temperatureSupported: usageResult.data.temperatureSupported ?? false,
+            },
+        };
+    } catch (error) {
+        return { error: `Failed to get status: ${error instanceof Error ? error.message : 'Unknown error.'}` };
     }
 }
 
