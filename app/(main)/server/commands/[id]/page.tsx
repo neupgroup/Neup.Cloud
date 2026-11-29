@@ -36,7 +36,7 @@ import { Label } from '@neup/components/ui/label';
 
 import { getServers } from '@/services/server/server-service';
 import { getSavedCommands, deleteSavedCommand } from '@/services/server/commands/saved/service';
-import { executeSavedCommand } from '@/services/server/commands/run/service';
+import { executeSavedCommandDetailAction } from '../actions';
 import type { SavedCommand } from '@/services/saved-commands/types';
 import { useToast } from '@neup/core/hooks/useToast';
 import { PageTitleBack } from '@/components/page-header';
@@ -128,7 +128,7 @@ export default function CommandDetailPage({ params }: { params: { id: string } }
         if (!command) return;
         setIsRunning(true);
         try {
-            await executeSavedCommand(effectiveSelectedServer, command.id, {});
+            await executeSavedCommandDetailAction(effectiveSelectedServer, command.id, {});
             toast({ title: 'Execution Started', description: `Running "${command.name}" on the selected server. Check history for output.` });
             if (isRunDialogOpen) setIsRunDialogOpen(false);
         } catch (e: any) {
@@ -143,7 +143,7 @@ export default function CommandDetailPage({ params }: { params: { id: string } }
         if (!command || !effectiveSelectedServer) return;
         setIsRunning(true);
         try {
-            await executeSavedCommand(effectiveSelectedServer, command.id, runtimeVariableValues);
+            await executeSavedCommandDetailAction(effectiveSelectedServer, command.id, runtimeVariableValues);
             toast({ title: 'Execution Started', description: `Running "${command.name}" on the selected server. Check history for output.` });
             setIsRunDialogOpen(false);
         } catch (e: any) {

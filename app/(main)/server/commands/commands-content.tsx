@@ -22,9 +22,9 @@ import {
 } from '@neup/components/ui/select';
 import { getServers } from '@/services/server/server-service';
 import { getSavedCommands } from '@/services/server/commands/saved/service';
-import { executeSavedCommand } from '@/services/server/commands/run/service';
+import { executeSavedCommandAction } from './actions';
 import { getServerLogs } from '@/services/server/commands/logs/service';
-import { runCustomCommandOnServer } from '@/services/server/commands/run/custom';
+import { runCustomCommandAction } from './actions';
 import { Label } from '@neup/components/ui/label';
 import { Textarea } from '@neup/components/ui/textarea';
 import { useToast } from '@neup/core/hooks/useToast';
@@ -347,7 +347,7 @@ export function CommandsContent({ mode = 'dashboard' }: { mode?: CommandsPageMod
   ) => {
     setIsRunning(true);
     try {
-      await executeSavedCommand(serverId, command.id, variables);
+      await executeSavedCommandAction(serverId, command.id, variables);
       toast({
         title: 'Execution Started',
         description: `Running "${command.name}" on the selected server. Check history for output.`,
@@ -372,7 +372,7 @@ export function CommandsContent({ mode = 'dashboard' }: { mode?: CommandsPageMod
 
     setIsRunning(true);
     try {
-      await executeSavedCommand(effectiveSelectedServer, commandToRun.id, runtimeVariableValues);
+      await executeSavedCommandAction(effectiveSelectedServer, commandToRun.id, runtimeVariableValues);
       toast({
         title: 'Execution Started',
         description: `Running "${commandToRun.name}" on the selected server. Check history for output.`,
@@ -399,7 +399,7 @@ export function CommandsContent({ mode = 'dashboard' }: { mode?: CommandsPageMod
 
     setIsRunningCustom(true);
     try {
-      await runCustomCommandOnServer(effectiveSelectedServer, customCommand);
+      await runCustomCommandAction(effectiveSelectedServer, customCommand);
       toast({ title: 'Command Executed', description: 'Custom command has been executed. Check history for output.' });
       setCustomCommand('');
       void fetchHistoryLogs();

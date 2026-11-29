@@ -1,4 +1,3 @@
-import { revalidatePath } from 'next/cache';
 import { createServerLog } from '@/services/logs/server';
 import { runCommandOnServer } from '@/services/server/ssh';
 import { getServerForRunner } from '@/services/server/server-runtime';
@@ -17,7 +16,6 @@ export async function runCustomCommandOnServer(serverId: string, command: string
   } catch (error) {
     const description = error instanceof Error ? error.message : String(error);
     await createServerLog({ serverId, accountId, command, output: description, status: 'Error', source: 'commands:custom' });
-    revalidatePath(`/servers/${serverId}`);
     return { error: `Failed to execute command: ${description}` };
   }
 
@@ -30,6 +28,5 @@ export async function runCustomCommandOnServer(serverId: string, command: string
     status: result.code === 0 ? 'Success' : 'Error',
     source: 'commands:custom',
   });
-  revalidatePath(`/servers/${serverId}`);
   return { output: output || `Command executed with status code ${result.code}.` };
 }

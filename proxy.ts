@@ -24,7 +24,6 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { buildPublicAppUrl } from '@neup/core/helpers/link/url';
 import logica from '@neup/logica';
-import { ensureAccountProfile, type AccountProfile } from '@/services/account-profile';
 import { authenticateToken } from '@/services/auth/authentication';
 
 type JwtPayload = {
@@ -67,27 +66,6 @@ function hasAuthenticatedSession(payload: JwtPayload | null): payload is JwtPayl
   return Boolean(payload?.aid && payload.nid && payload.guest !== 1 && payload.guest !== true);
 }
 
-function setProfileCookies(response: NextResponse, profile: AccountProfile | null) {
-  if (!profile) return;
-
-  const cookieOptions = {
-    path: '/',
-    sameSite: 'lax' as const,
-  };
-
-  if (profile.displayName) {
-    response.cookies.set('neup_profile_display_name', profile.displayName, cookieOptions);
-  }
-
-  if (profile.displayImage) {
-    response.cookies.set('neup_profile_display_image', profile.displayImage, cookieOptions);
-  }
-
-  if (profile.neupid) {
-    response.cookies.set('neup_profile_neupid', profile.neupid, cookieOptions);
-  }
-}
-
 export default async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -122,17 +100,7 @@ export default async function proxy(request: NextRequest) {
     return redirectToNeupStart(request, pathname);
   }
 
-  const response = pass();
-  try {
-    const profile = await ensureAccountProfile({
-      accountId: payload.aid,
-      neupid: payload.nid,
-    });
-    setProfileCookies(response, profile);
-  } catch (error) {
-    console.error('[auth proxy] failed to sync account profile:', error);
-  }
-  return response;
+  return pass();
 }
 
 export const config = {
