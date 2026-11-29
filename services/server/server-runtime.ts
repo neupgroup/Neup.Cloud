@@ -77,6 +77,35 @@ export async function getSystemStats(serverId: string) {
   }
 }
 
+// Read current memory, root filesystem, and network byte counters from the server.
+export async function getServerResourceUsage(serverId: string) {
+  const server = await getServerForRunner(serverId);
+  if (!server) return { error: 'Server not found.' };
+  if (!server.username) return { error: 'Server is missing username or SSH authentication configuration for SSH access.' };
+
+  try {
+    const command = `free -b | awk 'NR==2 {print $2, $3}'\ndf -B1 / | awk 'NR==2 {print $2, $3}'\nawk 'NR>2 {rx += $2; tx += $10} END {print rx+0, tx+0}' /proc/net/dev`;
+    const result = await runCommandOnServer(server.publicIp, server.username, server.privateKey, command, undefined, undefined, false, {});
+    if (result.code !== 0) return { error: result.stderr || 'Failed to get server resource usage.' };
+
+    const [memoryLine, storageLine, networkLine] = result.stdout.trim().split('\n');
+    const [memoryTotal, memoryUsed] = memoryLine.split(/\s+/).map(Number);
+    const [storageTotal, storageUsed] = storageLine.split(/\s+/).map(Number);
+    const [networkReceived, networkSent] = networkLine.split(/\s+/).map(Number);
+    if (![memoryTotal, memoryUsed, storageTotal, storageUsed, networkReceived, networkSent].every(Number.isFinite)) {
+      return { error: 'Could not parse server resource usage.' };
+    }
+
+    return {
+      memory: { totalBytes: memoryTotal, usedBytes: memoryUsed, percentage: memoryTotal ? Math.round(memoryUsed / memoryTotal * 100) : 0 },
+      storage: { totalBytes: storageTotal, usedBytes: storageUsed, percentage: storageTotal ? Math.round(storageUsed / storageTotal * 100) : 0 },
+      network: { receivedBytes: networkReceived, sentBytes: networkSent },
+    };
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : 'Failed to get server resource usage.' };
+  }
+}
+
 export async function getSystemUptime(serverId: string) {
   const server = await getServerForRunner(serverId);
   if (!server) {

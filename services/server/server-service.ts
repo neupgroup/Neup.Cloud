@@ -24,6 +24,7 @@ import {
   getRamUsage as getRamUsageLogic,
   getServerForRunner as getServerForRunnerLogic,
   getServerMemory as getServerMemoryLogic,
+  getServerResourceUsage as getServerResourceUsageLogic,
   getSystemStats as getSystemStatsLogic,
   getSystemUptime as getSystemUptimeLogic,
 } from '@/services/server/server-runtime';
@@ -56,6 +57,15 @@ function isServerExpired(moreDetails?: string | null) {
 
 export async function getSystemStats(serverId: string) {
   return getSystemStatsLogic(serverId);
+}
+
+// Return current RAM, root storage, and network counters for an account-authorized server.
+export async function getServerResourceUsage(serverId: string, accountId?: string) {
+  const resolvedAccountId = accountId ?? await getCurrentAccountId();
+  if (!resolvedAccountId) return { error: 'Authentication required.' };
+  const server = await getServerByIdentifier(serverId, resolvedAccountId);
+  if (!server) return { error: 'Server not found or not accessible to this account.' };
+  return getServerResourceUsageLogic(server.id);
 }
 
 export async function getRamUsage(serverId: string) {
